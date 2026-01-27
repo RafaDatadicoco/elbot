@@ -1,72 +1,62 @@
 <!-- Sign up as a new user -->
-
 {% extends 'core/base.html' %}
 
-{% block title %}Sign Up{% endblock %}
+{% block title %}Crear cuenta{% endblock %}
 
 {% block content %}
-    <div class="w-1/2 my-3 mx-auto p-6 bg-gray-100 rounded-xl">
-        <h1 class="mb-6 text-3xl text-center">Sign Up</h1>
+<div class="w-1/2 my-3 mx-auto p-6 bg-gray-100 rounded-xl">
+    <h1 class="mb-6 text-3xl text-center">Crear cuenta</h1>
 
-        <form method="post" action=".">
-            {% csrf_token %}
-            
-            <!--
-            <div class="my-6 mx-auto text-xl">
-                <label class="block mb-2 text-xl">Username</label>
-                {{ form.username }}
+    <form method="post" action=".">
+        {% csrf_token %}
+
+        <div class="my-6 text-xl">
+            <label class="block mb-2 text-xl">Nombre</label>
+            {{ form.nombre }}
+        </div>
+
+        <div class="my-6 text-xl">
+            <label class="block mb-2 text-xl">Correo electrónico</label>
+            {{ form.email }}
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6 text-xl">
+            <div>
+                <label class="block mb-2 text-xl">Contraseña</label>
+                {{ form.password1 }}
             </div>
-
-            <div class="my-6 mx-auto text-xl">
-                <label class="block mb-2">Email</label>
-                {{ form.email }}
+            <div>
+                <label class="block mb-2 text-xl">Confirmar contraseña</label>
+                {{ form.password2 }}
             </div>
+        </div>
 
-            <div class="row my-6">
-                <div class="col-md-6 form-group text-xl">
-                    <label class="block mb-2">Password</label>
-                    {{ form.password1 }}
-                </div>
-                <div class="col-md-6 form-group text-xl">
-                    <label class="block mb-2">Confirm password</label>
-                    {{ form.password2 }}
-                </div>
-            </div>
+        <div class="my-6 text-xl flex items-center gap-2">
+            {{ form.accept_terms }}
+            <label class="text-xl">{{ form.accept_terms.label }}</label>
+        </div>
 
-            <div class="row my-6">
-                <div class="col-md-6 form-group text-xl">
-                    <label class="block mb-2">Your name</label>
-                    {{ form.partner1_name }}
-                </div>
-                <div class="col-md-6 form-group text-xl">
-                    <label class="block mb-2">Your partner's name</label>
-                    {{ form.partner2_name }}
-                </div>
-            </div>
-
-            <div class="row my-6">
-                <div class="col-md-6 form-group text-xl">
-                    <label class="block mb-2">Your birth year</label>
-                    {{ form.birth_year1 }}
-                </div>
-                <div class="col-md-6 form-group text-xl">
-                    <label class="block mb-2">Your partner's birth year</label>
-                    {{ form.birth_year2 }}
-                </div>
-            </div>
-
-            {% if form.errors or form.non_field_errors %}
-                <div class="mb-6 p-6 mx-auto bg-red-100 rounded-xl">
-                    {% for field in form %}
-                        {{ field.errors }}
+        {% if form.errors or form.non_field_errors %}
+            <div class="mb-6 p-4 bg-red-100 rounded-xl text-red-700">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <p>{{ error }}</p>
                     {% endfor %}
-                    {{ form.non_field_errors }}
-                </div>
-            {% endif %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
 
-            <button type="submit" class="block mx-auto p-2 bg-pink-500 hover:bg-pink-700 text-white font-bold rounded">Sign Up</button>
-        </form>
-    </div>   
-    
-    <p>{{ message }}</p> -->
+        <button type="submit"
+                class="block mx-auto px-4 py-2 bg-red-500 hover:bg-red-700 text-white font-bold rounded">
+            Crear cuenta
+        </button>
+    </form>
+</div>
+
+{% if message %}
+<p class="text-center mt-4">{{ message }}</p>
+{% endif %}
 {% endblock %}
