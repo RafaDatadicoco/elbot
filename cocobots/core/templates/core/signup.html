@@ -1,62 +1,102 @@
-<!-- Sign up as a new user -->
 {% extends 'core/base.html' %}
 
 {% block title %}Crear cuenta{% endblock %}
 
 {% block content %}
-<div class="w-1/2 my-3 mx-auto p-6 bg-gray-100 rounded-xl">
-    <h1 class="mb-6 text-3xl text-center">Crear cuenta</h1>
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-9 col-xl-8">
 
-    <form method="post" action=".">
-        {% csrf_token %}
-
-        <div class="my-6 text-xl">
-            <label class="block mb-2 text-xl">Nombre</label>
-            {{ form.nombre }}
+      <div class="glass p-4 p-lg-5">
+        <div class="text-center mb-4">
+          <h1 class="display-6 fw-bold mb-2">Crear cuenta</h1>
+          <p class="text-secondary mb-0">Crea tu cuenta para empezar a usar Datadicoco.</p>
         </div>
 
-        <div class="my-6 text-xl">
-            <label class="block mb-2 text-xl">Correo electrónico</label>
-            {{ form.email }}
-        </div>
+        <form method="post" action=".">
+          {% csrf_token %}
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6 text-xl">
-            <div>
-                <label class="block mb-2 text-xl">Contraseña</label>
+          <!-- Nombre -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Nombre</label>
+            <div class="input-group input-group-lg">
+              {{ form.nombre }}
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Correo electrónico</label>
+            <div class="input-group input-group-lg">
+              {{ form.email }}
+            </div>
+          </div>
+
+          <!-- Passwords -->
+          <div class="row g-3 mt-1">
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold">Contraseña</label>
+              <div class="input-group input-group-lg">
                 {{ form.password1 }}
+              </div>
             </div>
-            <div>
-                <label class="block mb-2 text-xl">Confirmar contraseña</label>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold">Confirmar contraseña</label>
+              <div class="input-group input-group-lg">
                 {{ form.password2 }}
+              </div>
             </div>
-        </div>
+          </div>
 
-        <div class="my-6 text-xl flex items-center gap-2">
+          <!-- Terms -->
+          <div class="form-check mt-4">
             {{ form.accept_terms }}
-            <label class="text-xl">{{ form.accept_terms.label }}</label>
-        </div>
+            <label class="form-check-label" for="{{ form.accept_terms.id_for_label }}">
+              {{ form.accept_terms.label }}
+            </label>
+          </div>
 
-        {% if form.errors or form.non_field_errors %}
-            <div class="mb-6 p-4 bg-red-100 rounded-xl text-red-700">
-                {% for field in form %}
-                    {% for error in field.errors %}
-                        <p>{{ error }}</p>
-                    {% endfor %}
+          <!-- Errors -->
+          {% if form.errors or form.non_field_errors %}
+            <div class="mt-4 p-3 glass" style="border-color: rgba(225,29,46,.28); background: rgba(225,29,46,.06);">
+              <div class="fw-semibold mb-2" style="color:#c51625;">Revisa estos campos:</div>
+
+              {% for field in form %}
+                {% for error in field.errors %}
+                  <div class="small" style="color:#c51625;">
+                    <strong>{{ field.label }}:</strong> {{ error }}
+                  </div>
                 {% endfor %}
-                {% for error in form.non_field_errors %}
-                    <p>{{ error }}</p>
-                {% endfor %}
+              {% endfor %}
+
+              {% for error in form.non_field_errors %}
+                <div class="small" style="color:#c51625;">{{ error }}</div>
+              {% endfor %}
             </div>
-        {% endif %}
+          {% endif %}
 
-        <button type="submit"
-                class="block mx-auto px-4 py-2 bg-red-500 hover:bg-red-700 text-white font-bold rounded">
-            Crear cuenta
-        </button>
-    </form>
+          <!-- Submit -->
+          <div class="d-grid mt-4">
+            <button type="submit" class="btn btn-red btn-lg">
+              Crear cuenta
+            </button>
+          </div>
+
+          {% if message %}
+            <p class="text-center text-secondary mt-3 mb-0">{{ message }}</p>
+          {% endif %}
+        </form>
+
+        <div class="text-center mt-4">
+          <span class="text-secondary">¿Ya tienes cuenta?</span>
+          <a href="{% url 'core:login' %}" class="fw-semibold" style="color: var(--red); text-decoration: none;">
+            Inicia sesión
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
 </div>
-
-{% if message %}
-<p class="text-center mt-4">{{ message }}</p>
-{% endif %}
 {% endblock %}
