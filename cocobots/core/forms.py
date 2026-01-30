@@ -13,7 +13,7 @@ class SignupForm(forms.Form):
         label="Correo electrónico",
         widget=forms.EmailInput(attrs={
             "class": "form-control form-control-lg",
-            "placeholder": "you@company.com"
+            "placeholder": "you@email.com"
         })
     )
 
