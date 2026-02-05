@@ -7,6 +7,9 @@ def index(request):
 
 def login_view(request):
     return render(request, 'core/login.html')
+    
+def login_view(request):
+    return render(request, 'core/login.html')
 
 def signup(request):
     return render(request, 'core/signup.html')"""
@@ -14,16 +17,58 @@ def signup(request):
 # views.py
 from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
-from django.contrib.auth import login
+from django.contrib.auth import login, authenticate
 from django.db import IntegrityError
 
-from .forms import SignupForm
+from .forms import SignupForm, LoginForm
 
 def index(request):
     return render(request, 'core/index.html')
 
 def login_view(request):
-    return render(request, 'core/login.html')
+    message = ""
+
+    if request.method == "POST":
+        form = LoginForm(request.POST)
+
+        if form.is_valid():
+            email = form.cleaned_data["email"].strip().lower()
+            password = form.cleaned_data["password"]
+            accept_terms = form.cleaned_data["accept_terms"]
+
+            if not accept_terms:
+                form.add_error(
+                    "accept_terms",
+                    "Debes aceptar los términos y condiciones."
+                )
+            else:
+                # Como username = email
+                user = authenticate(
+                    request,
+                    username=email,
+                    password=password
+                )
+
+                if user is not None:
+                    login(request, user)
+                    return redirect("core:index")
+                else:
+                    form.add_error(
+                        None,
+                        "Correo o contraseña incorrectos."
+                    )
+    else:
+        form = LoginForm()
+
+    return render(
+        request,
+        "core/login.html",
+        {
+            "form": form,
+            "message": message
+        }
+    )
+
 
 def signup(request):
     message = ""
