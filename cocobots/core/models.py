@@ -1,4 +1,6 @@
 from django.db import models
+from django.contrib.auth.models import AbstractUser
+from django.conf import settings
 
 class ClientAccount(models.Model):
     id = models.AutoField(primary_key=True)
@@ -13,31 +15,40 @@ class Role(models.Model):
     name = models.CharField(max_length=60)
 
 
-class User(models.Model):
-    id = models.AutoField(primary_key=True)
+class CustomUser(AbstractUser):
+    ROLE_CHOICES = (
+        ("CLIENT", "Cliente"),
+        ("ADMIN", "Admin"),
+        ("DEV", "Developer"),
+    )
 
-    # Role 1 --- * User
-    role = models.ForeignKey(Role, on_delete=models.PROTECT)
+    # Usamos username como opcional y el login por email
+    username = models.CharField(max_length=150, unique=True)
+    email = models.EmailField(unique=True)
 
-    nombre = models.CharField(max_length=120)
-    email = models.EmailField()
-    password_hash = models.CharField(max_length=255)
+    role = models.CharField(max_length=10, choices=ROLE_CHOICES, default="CLIENT")
     is_active = models.BooleanField(default=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    last_login = models.DateTimeField(null=True, blank=True)
+
+    USERNAME_FIELD = "email"
+    REQUIRED_FIELDS = []  # email ya es el USERNAME_FIELD
+
+    def __str__(self):
+        return f"{self.email} ({self.role})"
 
 
 class ClientUserMembership(models.Model):
-    # Django necesita PK; el diagrama no muestra "id", pero esta es la forma práctica.
     id = models.AutoField(primary_key=True)
 
-    # ClientAccount * --- * User (tabla puente)
     client_account = models.ForeignKey(
         ClientAccount, on_delete=models.CASCADE, db_column="client_account_id"
     )
+
     user = models.ForeignKey(
-        User, on_delete=models.CASCADE, db_column="user_id"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        db_column="user_id"
     )
+
     rol_en_cliente = models.CharField(max_length=60)
 
     class Meta:
@@ -62,17 +73,20 @@ class Bot(models.Model):
 class BotAssignment(models.Model):
     id = models.AutoField(primary_key=True)
 
-    # ClientAccount 1 --- * BotAssignment
     client_account = models.ForeignKey(
         ClientAccount, on_delete=models.CASCADE, db_column="client_account_id"
     )
-    # Bot 1 --- * BotAssignment
+
     bot = models.ForeignKey(
         Bot, on_delete=models.CASCADE, db_column="bot_id"
     )
-    # User 0..1 --- * BotAssignment (assigned_by)
+
     assigned_by_user = models.ForeignKey(
-        User, on_delete=models.SET_NULL, null=True, blank=True, db_column="assigned_by_user_id"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        db_column="assigned_by_user_id"
     )
 
     assigned_at = models.DateTimeField()
@@ -110,7 +124,11 @@ class Message(models.Model):
 
     # User (0..1) --- * Message  (sent_by en el diagrama)
     sent_by_user = models.ForeignKey(
-        User, on_delete=models.SET_NULL, null=True, blank=True, db_column="sent_by_user_id"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        db_column="sent_by_user_id"
     )
 
     direction = models.CharField(max_length=20)
@@ -137,8 +155,12 @@ class MessageLog(models.Model):
 class AuditLog(models.Model):
     id = models.AutoField(primary_key=True)
 
-    # User 0..1 --- * AuditLog (actor)
-    actor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True
+    )
 
     action = models.CharField(max_length=80)
     target_type = models.CharField(max_length=80)
