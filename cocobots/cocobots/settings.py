@@ -79,7 +79,7 @@ DATABASES = {
         "NAME": "cocobots_db",
         "USER": "postgres",
         "PASSWORD": "mafe",
-        "HOST": "localhost",
+        "HOST": "127.0.0.1",
         "PORT": "5432",
     }
 }
