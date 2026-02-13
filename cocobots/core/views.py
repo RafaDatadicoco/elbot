@@ -16,11 +16,20 @@ def signup(request):
 
 # views.py
 from django.shortcuts import render, redirect
-from django.contrib.auth.models import User
+from django.contrib.auth import get_user_model
 from django.contrib.auth import login, authenticate
 from django.db import IntegrityError
 
 from .forms import SignupForm, LoginForm
+
+#------------------------------------
+# IMPORT TU MODELO DE USUARIO PERSONALIZADO
+from .models import CustomUser
+#------------------------------------
+
+User = get_user_model()
+
+
 
 def index(request):
     return render(request, 'core/index.html')
