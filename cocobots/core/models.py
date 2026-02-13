@@ -1,6 +1,36 @@
 from django.db import models
-from django.contrib.auth.models import AbstractUser
+from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.conf import settings
+
+class CustomUserManager(BaseUserManager):
+    """Manager personalizado para CustomUser que usa email en lugar de username"""
+    
+    def create_user(self, email, password=None, **extra_fields):
+        if not email:
+            raise ValueError('El email es obligatorio')
+        
+        email = self.normalize_email(email)
+        # Generar username automáticamente basado en email
+        if 'username' not in extra_fields:
+            extra_fields['username'] = email.split('@')[0]
+        
+        user = self.model(email=email, **extra_fields)
+        user.set_password(password)
+        user.save(using=self._db)
+        return user
+
+    def create_superuser(self, email, password=None, **extra_fields):
+        extra_fields.setdefault('is_staff', True)
+        extra_fields.setdefault('is_superuser', True)
+        extra_fields.setdefault('role', 'ADMIN')
+
+        if extra_fields.get('is_staff') is not True:
+            raise ValueError('Superuser debe tener is_staff=True.')
+        if extra_fields.get('is_superuser') is not True:
+            raise ValueError('Superuser debe tener is_superuser=True.')
+
+        return self.create_user(email, password, **extra_fields)
+
 
 class ClientAccount(models.Model):
     id = models.AutoField(primary_key=True)
@@ -9,12 +39,6 @@ class ClientAccount(models.Model):
     estado = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
-
-class Role(models.Model):
-    id = models.AutoField(primary_key=True)
-    name = models.CharField(max_length=60)
-
-
 class CustomUser(AbstractUser):
     ROLE_CHOICES = (
         ("CLIENT", "Cliente"),
@@ -22,15 +46,16 @@ class CustomUser(AbstractUser):
         ("DEV", "Developer"),
     )
 
-    # Usamos username como opcional y el login por email
+    # Username se mantiene pero se auto-genera
     username = models.CharField(max_length=150, unique=True)
     email = models.EmailField(unique=True)
-
     role = models.CharField(max_length=10, choices=ROLE_CHOICES, default="CLIENT")
     is_active = models.BooleanField(default=True)
 
+    objects = CustomUserManager()  # ← IMPORTANTE: Agregar el manager personalizado
+
     USERNAME_FIELD = "email"
-    REQUIRED_FIELDS = []  # email ya es el USERNAME_FIELD
+    REQUIRED_FIELDS = []  # No pedir username en createsuperuser
 
     def __str__(self):
         return f"{self.email} ({self.role})"
@@ -53,7 +78,6 @@ class ClientUserMembership(models.Model):
 
     class Meta:
         unique_together = ("client_account", "user")
-
 
 class Bot(models.Model):
     id = models.AutoField(primary_key=True)
