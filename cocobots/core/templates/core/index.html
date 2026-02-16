@@ -3,6 +3,11 @@
 
 {% block title %}Cocobots{% endblock %}
 
+{% block navbar_buttons %}
+  <a class="btn btn-glass" href="{% url 'core:login' %}">Iniciar Sesión</a>
+  <a class="btn btn-red" href="{% url 'core:signup' %}">Registrarse</a>
+{% endblock %}
+
 {% block content %}
   <!-- HERO -->
   <section class="container py-5 py-lg-6">
@@ -10,7 +15,7 @@
       <div class="col-lg-6">
         <div class="glass p-4 p-lg-5">
           <h1 class="display-5 fw-bold mb-3">
-            Cocobots by Datadicoco<br class="d-none d-md-inline" /> Ventas y Soporte
+            Cocobots by Datadicoco<br class="d-none d-md-inline"/> Ventas y Soporte
           </h1>
           <p class="lead text-secondary mb-4">
             Construimos chatbots personalizados con IA que captura leads y responde a los clientes al instante.
