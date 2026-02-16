@@ -2,70 +2,91 @@ from django.shortcuts import render, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseForbidden
 
-from core.models import (
-    Bot,
-    BotAssignment,
-    ClientUserMembership,
-)
+from core.models import Bot, ClientUserMembership
 
 
 @login_required
-def client_dashboard(request):
+def dashboard(request):
     """
-    CU-03 – Dashboard Cliente (solo visualización)
-    - Lista bots asignados al ClientAccount del usuario (si existe)
-    - Si no hay bots, el template muestra estado vacío
+    Dashboard de bots:
+    - CLIENT: ve bots asignados a su ClientAccount (si no tiene, estado vacío)
+    - ADMIN: ve todos los bots
+    - (DEV): por ahora no permitido (ajusta si quieres)
     """
 
-    if request.user.role != "CLIENT":
-        return HttpResponseForbidden("No tienes permisos para acceder a este dashboard.")
+    role = getattr(request.user, "role", None)
 
-    # 1) Obtener el ClientAccount asociado a este usuario (vía membership)
-    membership = ClientUserMembership.objects.filter(user=request.user).select_related("client_account").first()
+    # ✅ ADMIN: ve todos los bots
+    if role == "ADMIN" or role == "DEV":
+        bots = Bot.objects.all().order_by("-created_at")
+        return render(request, "selectBot.html", {"bots": bots})
 
-    if not membership:
-        # No pertenece a ningún cliente => dashboard vacío
-        return render(request, "core/client_dashboard.html", {"bots": []})
-
-    client_account = membership.client_account
-
-    # 2) Obtener bots asignados activos a ese client_account
-    bots = (
-        Bot.objects.filter(
-            botassignment__client_account=client_account,
-            botassignment__is_active=True,
-            botassignment__revoked_at__isnull=True,
+    # ✅ CLIENT: ve solo bots asignados a su client_account
+    if role == "CLIENT":
+        membership = (
+            ClientUserMembership.objects
+            .filter(user=request.user)
+            .select_related("client_account")
+            .first()
         )
-        .distinct()
-        .order_by("-created_at")
-    )
 
-    return render(request, "core/client_dashboard.html", {"bots": bots})
+        if not membership:
+            # No tiene client_account asociado => vacío
+            return render(request, "selectBot.html", {"bots": []})
+
+        client_account = membership.client_account
+
+        bots = (
+            Bot.objects.filter(
+                botassignment__client_account=client_account,
+                botassignment__is_active=True,
+                botassignment__revoked_at__isnull=True,
+            )
+            .distinct()
+            .order_by("-created_at")
+        )
+
+        return render(request, "selectBot.html", {"bots": bots})
+
+    # 🚫 Otros roles (DEV u otros)
+    return HttpResponseForbidden("No tienes permisos para ver este dashboard.")
 
 
 @login_required
 def bot_detail(request, bot_id):
     """
-    CU-04 – Detalle del bot
-    Solo accesible si el bot está asignado al ClientAccount del usuario.
+    Detalle del bot:
+    - ADMIN: puede ver cualquiera
+    - CLIENT: solo si está asignado a su client_account
     """
 
-    if request.user.role != "CLIENT":
-        return HttpResponseForbidden("No autorizado.")
+    role = getattr(request.user, "role", None)
 
-    membership = ClientUserMembership.objects.filter(user=request.user).select_related("client_account").first()
-    if not membership:
-        return HttpResponseForbidden("No tienes un cliente asociado.")
+    if role == "ADMIN":
+        bot = get_object_or_404(Bot, id=bot_id)
+        return render(request, "selectBot.html", {"bot": bot})
 
-    client_account = membership.client_account
+    if role == "CLIENT":
+        membership = (
+            ClientUserMembership.objects
+            .filter(user=request.user)
+            .select_related("client_account")
+            .first()
+        )
+        if not membership:
+            return HttpResponseForbidden("No tienes un cliente asociado.")
 
-    bot = get_object_or_404(
-        Bot.objects.filter(
-            id=bot_id,
-            botassignment__client_account=client_account,
-            botassignment__is_active=True,
-            botassignment__revoked_at__isnull=True,
-        ).distinct()
-    )
+        client_account = membership.client_account
 
-    return render(request, "core/bot_detail.html", {"bot": bot})
+        bot = get_object_or_404(
+            Bot.objects.filter(
+                id=bot_id,
+                botassignment__client_account=client_account,
+                botassignment__is_active=True,
+                botassignment__revoked_at__isnull=True,
+            ).distinct()
+        )
+
+        return render(request, "selectBot.html", {"bot": bot})
+
+    return HttpResponseForbidden("No autorizado.")

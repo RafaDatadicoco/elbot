@@ -57,11 +57,3 @@ class LoginForm(forms.Form):
             "placeholder": "••••••••"
         })
     )
-
-    accept_terms = forms.BooleanField(
-        label="Acepto términos y condiciones",
-        required=True,
-        widget=forms.CheckboxInput(attrs={
-            "class": "form-check-input"
-        })
-    )

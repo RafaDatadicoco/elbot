@@ -43,29 +43,23 @@ def login_view(request):
         if form.is_valid():
             email = form.cleaned_data["email"].strip().lower()
             password = form.cleaned_data["password"]
-            accept_terms = form.cleaned_data["accept_terms"]
 
-            if not accept_terms:
-                form.add_error(
-                    "accept_terms",
-                    "Debes aceptar los términos y condiciones."
-                )
+        else:
+            # Como username = email
+            user = authenticate(
+                request,
+                username=email,
+                password=password
+            )
+
+            if user is not None:
+                login(request, user)
+                return redirect("core:index")
             else:
-                # Como username = email
-                user = authenticate(
-                    request,
-                    username=email,
-                    password=password
+                form.add_error(
+                    None,
+                    "Correo o contraseña incorrectos."
                 )
-
-                if user is not None:
-                    login(request, user)
-                    return redirect("core:index")
-                else:
-                    form.add_error(
-                        None,
-                        "Correo o contraseña incorrectos."
-                    )
     else:
         form = LoginForm()
 
