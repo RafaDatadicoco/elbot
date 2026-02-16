@@ -34,14 +34,6 @@
             </div>
           </div>
 
-          <!-- Terms -->
-          <div class="form-check mt-4">
-            {{ form.accept_terms }}
-            <label class="form-check-label" for="{{ form.accept_terms.id_for_label }}">
-              {{ form.accept_terms.label }}
-            </label>
-          </div>
-
           <!-- Errors -->
           {% if form.errors or form.non_field_errors %}
             <div class="mt-4 p-3 glass" style="border-color: rgba(225,29,46,.28); background: rgba(225,29,46,.06);">
