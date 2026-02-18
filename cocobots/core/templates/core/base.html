@@ -21,10 +21,13 @@
 <body class="liquid">
 
   <!-- Blobs globales -->
-  <div class="blob one"></div>
-  <div class="blob two"></div>
+  <div class="bg-blobs">
+    <div class="blob one"></div>
+    <div class="blob two"></div>
+  </div>
 
   <div class="page-wrap">
+
     <!-- NAVBAR -->
     <nav class="navbar navbar-expand-lg nav-glass sticky-top">
       <div class="container py-2">
@@ -44,7 +47,7 @@
     </nav>
 
     <!-- CONTENT -->
-    <main class="container-fluid">
+    <main class="container">
       {% block content %}{% endblock %}
     </main>
 

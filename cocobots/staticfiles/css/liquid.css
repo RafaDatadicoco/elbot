@@ -8,33 +8,65 @@
   --radius: 22px;
 }
 
+*,
+*::before,
+*::after{ box-sizing: border-box; }
+
+html{
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip; /* compatibilidad total */
+}
+
 body{
   font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
   color: var(--ink);
   background:#fff;
-  overflow-x:hidden;
+  overflow-x: clip;
 }
 
-/* Background blobs */
-.blob{
-  position:absolute;
+/* Evita que imágenes o elementos inline se salgan */
+img, svg, video, canvas{
+  max-width: 100%;
+  height: auto;
+}
+
+.bg-blobs {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.blob {
+  position: absolute;
   width: 520px;
   height: 520px;
   border-radius: 999px;
-  background: radial-gradient(circle at 30% 30%, rgba(225,29,46,.28), rgba(225,29,46,.06) 55%, transparent 70%);
-  opacity:.7;
-  mix-blend-mode:multiply;
-  animation: floaty 16s ease-in-out infinite;
-  pointer-events:none;
-  z-index: 0;
+  background: radial-gradient(circle at 30% 30%,
+    rgba(225,29,46,.28),
+    rgba(225,29,46,.06) 55%,
+    transparent 70%);
+  opacity: .7;
+  mix-blend-mode: multiply;
+  /* Sin animación, sin will-change */
 }
-.blob.one{ top:-180px; left:-160px; }
-.blob.two{ right:-220px; top:140px; width: 640px; height: 640px; opacity:.55; animation-duration: 20s; }
 
-@keyframes floaty{
-  0%{ transform: translate(0,0) scale(1); }
-  50%{ transform: translate(18px,-22px) scale(1.05); }
-  100%{ transform: translate(0,0) scale(1); }
+.blob.one {
+  top: -180px;
+  left: -160px;
+}
+
+.blob.two {
+  top: 140px;
+  right: -220px;
+}
+
+/* Para que el contenido quede encima de los blobs */
+.page-wrap{
+  position: relative;
+  z-index: 1;
 }
 
 /* Glass */
@@ -53,7 +85,7 @@ body{
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   position: relative;
-  z-index: 5; /* arriba de los blobs */
+  z-index: 5;
 }
 
 .dot{
@@ -100,6 +132,7 @@ body{
   border: 1px solid rgba(11,18,32,.08);
   background: rgba(255,255,255,.62);
   max-width: 90%;
+  overflow-wrap: anywhere;
 }
 .msg.user{
   margin-left:auto;
@@ -107,13 +140,6 @@ body{
   border-color: rgba(225,29,46,.22);
 }
 
-/* Para que el contenido quede encima de los blobs */
-.page-wrap{
-  position: relative;
-  z-index: 1;
-}
-
 @media (prefers-reduced-motion: reduce){
-  .blob{ animation:none; }
   .btn-red:hover{ transform:none; }
 }

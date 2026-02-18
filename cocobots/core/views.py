@@ -33,7 +33,7 @@ User = get_user_model()
 
 def index(request):
     return render(request, 'core/index.html')
-
+"""
 def login_view(request):
     message = ""
 
@@ -70,7 +70,33 @@ def login_view(request):
             "form": form,
             "message": message
         }
-    )
+    )"""
+
+
+def login_view(request):
+    message = ""
+
+    if request.method == "POST":
+        form = LoginForm(request.POST)
+
+        if form.is_valid():
+            email = form.cleaned_data["email"].strip().lower()
+            password = form.cleaned_data["password"]
+
+            # ✅ authenticate debe ir AQUÍ (cuando el form es válido)
+            user = authenticate(request, username=email, password=password)
+
+            if user is not None:
+                login(request, user)
+                # ✅ redirect al dashboard
+                return redirect("bots:dashboard")
+            else:
+                form.add_error(None, "Correo o contraseña incorrectos.")
+        # si NO es válido, cae al render y muestra errores
+    else:
+        form = LoginForm()
+
+    return render(request, "core/login.html", {"form": form, "message": message})
 
 
 def signup(request):
