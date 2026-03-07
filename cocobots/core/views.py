@@ -17,7 +17,8 @@ def signup(request):
 # views.py
 from django.shortcuts import render, redirect
 from django.contrib.auth import get_user_model
-from django.contrib.auth import login, authenticate
+from django.contrib.auth import login, authenticate, logout
+from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError
 
 from .forms import SignupForm, LoginForm
@@ -147,3 +148,10 @@ def signup(request):
         form = SignupForm()
 
     return render(request, "core/signup.html", {"form": form, "message": message})
+
+
+@login_required
+def logout_view(request):
+    if request.method == "POST":
+        logout(request)
+    return redirect("core:index")
