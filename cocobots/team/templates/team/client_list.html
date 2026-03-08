@@ -1,0 +1,81 @@
+{% extends "core/base.html" %}
+
+{% block title %}Clientes{% endblock %}
+
+{% block content %}
+<section class="container py-4 py-lg-5">
+  <div class="glass p-4 p-lg-5 mb-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+      <div>
+        <a href="{% url 'bots:dashboard' %}" class="text-decoration-none small">&larr; Volver al dashboard</a>
+        <h1 class="h3 fw-semibold mt-2 mb-2">Clientes</h1>
+        <p class="text-secondary mb-0">Revisa clientes, usuarios asociados y bots asignados.</p>
+      </div>
+      <div class="badge rounded-pill text-bg-light border align-self-start">ADMIN / DEV</div>
+    </div>
+  </div>
+
+  <div class="glass p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h5 fw-semibold m-0">Listado</h2>
+      <span class="text-secondary small">{{ client_rows|length }} clientes</span>
+    </div>
+
+    <div class="d-flex flex-column gap-3">
+      {% for row in client_rows %}
+        <a class="glass p-3 text-decoration-none client-row" href="{% url 'team:client_detail' row.client.id %}">
+          <div class="row g-3 align-items-center">
+            <div class="col-12 col-md-5">
+              <div class="fw-semibold">{{ row.client.nombre_cliente }}</div>
+              <div class="text-secondary small">{{ row.client.contacto_principal_email }}</div>
+            </div>
+            <div class="col-6 col-md-2">
+              <div class="text-secondary small">Bots</div>
+              <div class="fw-semibold">{{ row.bot_count }}</div>
+            </div>
+            <div class="col-6 col-md-2">
+              <div class="text-secondary small">Usuarios</div>
+              <div class="fw-semibold">{{ row.user_count }}</div>
+            </div>
+            <div class="col-6 col-md-2">
+              <div class="text-secondary small">Estado</div>
+              <div class="fw-semibold">{% if row.client.estado %}Activo{% else %}Inactivo{% endif %}</div>
+            </div>
+            <div class="col-6 col-md-1 text-md-end">
+              <span class="chev">-></span>
+            </div>
+          </div>
+        </a>
+      {% empty %}
+        <div class="empty-state p-4 text-center">
+          <div class="h5 fw-semibold mb-2">No hay clientes</div>
+          <div class="text-secondary">Todavia no existen cuentas cliente registradas.</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<style>
+  .client-row {
+    color: var(--ink);
+    transition: transform .15s ease;
+  }
+  .client-row:hover {
+    transform: translateY(-2px);
+  }
+  .chev {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    display: inline-grid;
+    place-items: center;
+    background: rgba(255, 255, 255, .55);
+    border: 1px solid rgba(11, 18, 32, .10);
+  }
+  .empty-state {
+    border: 1px dashed rgba(11, 18, 32, .15);
+    border-radius: 24px;
+  }
+</style>
+{% endblock %}

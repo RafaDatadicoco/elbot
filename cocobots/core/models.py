@@ -51,11 +51,27 @@ class CustomUser(AbstractUser):
     email = models.EmailField(unique=True)
     role = models.CharField(max_length=10, choices=ROLE_CHOICES, default="CLIENT")
     is_active = models.BooleanField(default=True)
+    accepted_terms = models.BooleanField(default=False)
 
     objects = CustomUserManager()  # ← IMPORTANTE: Agregar el manager personalizado
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []  # No pedir username en createsuperuser
+
+    @property
+    def is_client(self):
+        return self.role == "CLIENT"
+
+    @property
+    def is_admin(self):
+        return self.role == "ADMIN"
+
+    @property
+    def is_dev(self):
+        return self.role == "DEV"
+
+    def can_send_messages(self):
+        return self.role in {"CLIENT", "DEV"}
 
     def __str__(self):
         return f"{self.email} ({self.role})"

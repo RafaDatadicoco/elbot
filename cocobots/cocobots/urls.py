@@ -30,4 +30,5 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('core.urls')),
     path('bots/', include('bots.urls')),
+    path('team/', include('team.urls')),
 ]
