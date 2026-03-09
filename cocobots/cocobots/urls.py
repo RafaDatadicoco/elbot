@@ -17,6 +17,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from pathlib import Path
+from bots import views as bot_views
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -31,4 +32,8 @@ urlpatterns = [
     path('', include('core.urls')),
     path('bots/', include('bots.urls')),
     path('team/', include('team.urls')),
+    path('webhooks/whatsapp/inbound/', bot_views.webhook_inbound, name='webhook_inbound_root'),
+    path('webhooks/whatsapp/outbound/', bot_views.webhook_outbound, name='webhook_outbound_root'),
+    path('webhooks/whatsapp/status/', bot_views.webhook_status, name='webhook_status_root'),
+    path('webhooks/whatsapp/error/', bot_views.webhook_error, name='webhook_error_root'),
 ]

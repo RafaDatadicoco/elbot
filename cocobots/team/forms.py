@@ -3,6 +3,8 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 
+from core.models import Bot
+
 User = get_user_model()
 
 
@@ -62,3 +64,42 @@ class UserManagementForm(forms.Form):
         password = self.cleaned_data["password"]
         validate_password(password)
         return password
+
+
+class BotManagementForm(forms.ModelForm):
+    class Meta:
+        model = Bot
+        fields = [
+            "name",
+            "description",
+            "bot_external_id",
+            "external_phone_number_id",
+            "status",
+            "channel_type",
+            "provider",
+            "n8n_workflow_id",
+            "n8n_webhook_url",
+        ]
+        widgets = {
+            "name": forms.TextInput(attrs={"class": "form-control", "placeholder": "Bot ventas"}),
+            "description": forms.Textarea(attrs={"class": "form-control", "rows": 3, "placeholder": "Descripcion funcional del bot"}),
+            "bot_external_id": forms.TextInput(attrs={"class": "form-control", "placeholder": "sales-bot-01"}),
+            "external_phone_number_id": forms.TextInput(attrs={"class": "form-control", "placeholder": "692795463925349"}),
+            "status": forms.TextInput(attrs={"class": "form-control", "placeholder": "ACTIVE"}),
+            "channel_type": forms.TextInput(attrs={"class": "form-control", "placeholder": "whatsapp"}),
+            "provider": forms.TextInput(attrs={"class": "form-control", "placeholder": "meta_whatsapp"}),
+            "n8n_workflow_id": forms.TextInput(attrs={"class": "form-control", "placeholder": "wf_whatsapp_sales_01"}),
+            "n8n_webhook_url": forms.URLInput(attrs={"class": "form-control", "placeholder": "https://tu-n8n/webhook/whatsapp-sales"}),
+        }
+
+    def clean_bot_external_id(self):
+        value = self.cleaned_data["bot_external_id"].strip()
+        if Bot.objects.filter(bot_external_id=value).exists():
+            raise ValidationError("Ya existe un bot con ese bot_external_id.")
+        return value
+
+    def clean_external_phone_number_id(self):
+        value = self.cleaned_data["external_phone_number_id"].strip()
+        if value and Bot.objects.filter(external_phone_number_id=value).exists():
+            raise ValidationError("Ya existe un bot con ese business_phone_number_id.")
+        return value

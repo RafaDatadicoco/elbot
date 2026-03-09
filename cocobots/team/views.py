@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from core.models import Bot, BotAssignment, ClientAccount, ClientUserMembership
 
-from .forms import UserManagementForm
+from .forms import BotManagementForm, UserManagementForm
 
 User = get_user_model()
 ALLOWED_USER_MANAGEMENT_EMAILS = {
@@ -56,13 +56,49 @@ def user_management(request):
             return redirect("team:user_management")
 
     users = User.objects.all().order_by("-date_joined", "-id")
+    client_memberships = {
+        membership.user_id: membership.client_account_id
+        for membership in ClientUserMembership.objects.select_related("client_account")
+    }
+    user_rows = [
+        {
+            "user": user,
+            "client_account_id": client_memberships.get(user.id),
+        }
+        for user in users
+    ]
     return render(
         request,
         "team/user_management.html",
         {
             "form": form,
-            "users": users,
+            "user_rows": user_rows,
             "role_choices": User.ROLE_CHOICES,
+        },
+    )
+
+
+@login_required
+def bot_list(request):
+    if not _ensure_admin_or_dev(request.user):
+        return HttpResponseForbidden("No tienes permisos para administrar bots.")
+
+    form = BotManagementForm()
+
+    if request.method == "POST":
+        form = BotManagementForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Bot creado correctamente.")
+            return redirect("team:bot_list")
+
+    bots = Bot.objects.all().order_by("-created_at", "-id")
+    return render(
+        request,
+        "team/bot_list.html",
+        {
+            "form": form,
+            "bots": bots,
         },
     )
 

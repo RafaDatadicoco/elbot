@@ -8,8 +8,8 @@ from core.models import Bot, BotAssignment, ClientAccount, ClientUserMembership,
 class UserManagementTests(TestCase):
     def setUp(self):
         self.dev_user = CustomUser.objects.create_user(
-            username="dev@example.com",
-            email="dev@example.com",
+            username="frederick@datadicoco.com",
+            email="frederick@datadicoco.com",
             password="ClaveSegura123!",
             role="DEV",
         )
@@ -47,6 +47,31 @@ class UserManagementTests(TestCase):
         self.assertEqual(user.role, "CLIENT")
         self.assertEqual(membership.rol_en_cliente, "OWNER")
         self.assertEqual(ClientAccount.objects.count(), 1)
+
+    def test_dev_can_access_bot_management(self):
+        self.client.force_login(self.dev_user)
+        response = self.client.get(reverse("team:bot_list"))
+        self.assertEqual(response.status_code, 200)
+
+    def test_dev_can_create_bot(self):
+        self.client.force_login(self.dev_user)
+        response = self.client.post(
+            reverse("team:bot_list"),
+            {
+                "name": "Bot ventas",
+                "description": "Bot para WhatsApp",
+                "bot_external_id": "sales-bot-01",
+                "external_phone_number_id": "692795463925349",
+                "status": "ACTIVE",
+                "channel_type": "whatsapp",
+                "provider": "meta_whatsapp",
+                "n8n_workflow_id": "wf_sales_01",
+                "n8n_webhook_url": "https://example.com/webhook",
+            },
+        )
+
+        self.assertRedirects(response, reverse("team:bot_list"))
+        self.assertTrue(Bot.objects.filter(bot_external_id="sales-bot-01").exists())
 
 
 class ClientManagementTests(TestCase):

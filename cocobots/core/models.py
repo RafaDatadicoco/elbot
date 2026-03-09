@@ -101,6 +101,12 @@ class Bot(models.Model):
     description = models.TextField()
     bot_external_id = models.CharField(max_length=120)
     status = models.CharField(max_length=40)
+    channel_type = models.CharField(max_length=40, default="whatsapp")
+    provider = models.CharField(max_length=60, default="n8n")
+    n8n_workflow_id = models.CharField(max_length=120, blank=True)
+    n8n_webhook_url = models.URLField(blank=True)
+    external_phone_number_id = models.CharField(max_length=120, blank=True)
+    config = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     # (Opcional si quieres reflejar la relación directa ClientAccount 1 --- 0..1 Bot)
@@ -148,12 +154,23 @@ class Conversation(models.Model):
     # Bot 1 --- * Conversation
     bot = models.ForeignKey(Bot, on_delete=models.CASCADE)
 
+    client_account = models.ForeignKey(
+        ClientAccount,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        db_column="client_account_id",
+    )
+
     # EndUser 1 --- * Conversation
     end_user = models.ForeignKey(EndUser, on_delete=models.CASCADE)
 
+    external_thread_id = models.CharField(max_length=120, blank=True)
+    channel_type = models.CharField(max_length=40, blank=True)
     status = models.CharField(max_length=40)
     started_at = models.DateTimeField()
     last_activity_at = models.DateTimeField()
+    closed_at = models.DateTimeField(null=True, blank=True)
 
 
 class Message(models.Model):
@@ -173,7 +190,9 @@ class Message(models.Model):
 
     direction = models.CharField(max_length=20)
     sent_by_type = models.CharField(max_length=20)
+    external_message_id = models.CharField(max_length=180, blank=True)
     content = models.TextField()
+    raw_payload = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField()
     delivery_status = models.CharField(max_length=40)
     error_code = models.CharField(max_length=80)

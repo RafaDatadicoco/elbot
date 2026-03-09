@@ -25,7 +25,11 @@ SECRET_KEY = 'django-insecure-dywxs$z#5(z)8uc9#9w_ll^!yy-_g-y3!!)=r$ej-qv(5k5$2t
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    '6c45-2800-e2-5e7f-fc04-bc52-953f-dd59-ef96.ngrok-free.app',
+    'localhost',
+    '127.0.0.1'
+]
 
 
 # Application definition
@@ -133,3 +137,5 @@ STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 TEMPLATES[0]["OPTIONS"]["context_processors"] += [
     "django.template.context_processors.request",
 ]
+
+N8N_WEBHOOK_SECRET = os.getenv("N8N_WEBHOOK_SECRET", "")

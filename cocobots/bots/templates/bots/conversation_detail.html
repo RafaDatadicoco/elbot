@@ -10,7 +10,7 @@
         <a href="{% url 'bots:detail' bot.id %}" class="text-decoration-none small">&larr; Volver al bot</a>
         <h1 class="h3 fw-semibold mt-2 mb-2">{{ conversation.end_user.display_name|default:"Usuario final" }}</h1>
         <p class="text-secondary mb-0">
-          {{ bot.name }} | {{ conversation.end_user.channel_type|default:"Canal sin definir" }}
+          {{ bot.name }} | {{ conversation.channel_type|default:conversation.end_user.channel_type|default:"Canal sin definir" }}
         </p>
       </div>
       <div class="d-flex flex-column align-items-lg-end gap-2">
@@ -42,7 +42,12 @@
                   <div class="text-secondary small">{{ message.created_at|date:"d/m/Y H:i" }}</div>
                 </div>
                 <div>{{ message.content }}</div>
-                <div class="text-secondary small mt-2">Estado: {{ message.delivery_status|default:"sin estado" }}</div>
+                <div class="text-secondary small mt-2">
+                  Estado: {{ message.delivery_status|default:"sin estado" }}
+                  {% if message.external_message_id %}
+                    | Ref externa: {{ message.external_message_id }}
+                  {% endif %}
+                </div>
               </div>
             {% endfor %}
           </div>
@@ -57,39 +62,21 @@
 
     <div class="col-12 col-xl-4">
       <div class="glass p-4">
-        <h2 class="h5 fw-semibold mb-3">Responder</h2>
-
-        {% if can_send_message and conversation_is_open %}
-          <form method="post" class="d-flex flex-column gap-3">
-            {% csrf_token %}
-            <div>
-              <label class="form-label fw-semibold" for="{{ form.content.id_for_label }}">Mensaje</label>
-              {{ form.content }}
-            </div>
-
-            {% if form.errors %}
-              <div class="glass p-3" style="border-color: rgba(225,29,46,.28); background: rgba(225,29,46,.06);">
-                {% for field in form %}
-                  {% for error in field.errors %}
-                    <div class="small" style="color:#c51625;">{{ error }}</div>
-                  {% endfor %}
-                {% endfor %}
-              </div>
+        <h2 class="h5 fw-semibold mb-3">Vista del dashboard</h2>
+        <div class="empty-state p-4">
+          <div class="fw-semibold mb-2">Solo lectura</div>
+          <div class="text-secondary small mb-3">
+            Las respuestas a usuarios se envian desde WhatsApp a traves del workflow de n8n.
+            Esta vista solo muestra historial, estado y actividad.
+          </div>
+          <div class="text-secondary small">
+            {% if conversation_is_open %}
+              La conversacion esta abierta en el canal externo.
+            {% else %}
+              La conversacion esta cerrada en el canal externo.
             {% endif %}
-
-            <button type="submit" class="btn btn-red">Enviar mensaje</button>
-          </form>
-        {% elif not conversation_is_open %}
-          <div class="empty-state p-4">
-            <div class="fw-semibold mb-2">Conversacion cerrada</div>
-            <div class="text-secondary small">No se pueden enviar mensajes mientras el estado no sea abierto.</div>
           </div>
-        {% else %}
-          <div class="empty-state p-4">
-            <div class="fw-semibold mb-2">Solo lectura</div>
-            <div class="text-secondary small">Tu rol puede revisar el historial, pero no responder.</div>
-          </div>
-        {% endif %}
+        </div>
       </div>
     </div>
   </div>

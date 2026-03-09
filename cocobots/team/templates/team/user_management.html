@@ -10,6 +10,10 @@
         <a href="{% url 'bots:dashboard' %}" class="text-decoration-none small">&larr; Volver al dashboard</a>
         <h1 class="h3 fw-semibold mt-2 mb-2">Gestion de usuarios</h1>
         <p class="text-secondary mb-0">Crea usuarios nuevos y ajusta rol o estado desde una sola vista.</p>
+        <div class="mt-3 d-flex flex-wrap gap-2">
+          <a class="btn btn-glass btn-sm" href="{% url 'team:client_list' %}">Gestionar clientes</a>
+          <a class="btn btn-glass btn-sm" href="{% url 'team:bot_list' %}">Gestionar bots</a>
+        </div>
       </div>
       <div class="badge rounded-pill text-bg-light border align-self-start">Solo DEV</div>
     </div>
@@ -71,11 +75,12 @@
       <div class="glass p-4 h-100">
         <div class="d-flex justify-content-between align-items-center mb-3">
           <h2 class="h5 fw-semibold m-0">Usuarios</h2>
-          <span class="text-secondary small">{{ users|length }} registrados</span>
+          <span class="text-secondary small">{{ user_rows|length }} registrados</span>
         </div>
 
         <div class="d-flex flex-column gap-3">
-          {% for managed_user in users %}
+          {% for row in user_rows %}
+            {% with managed_user=row.user %}
             <form method="post" class="glass p-3 user-row">
               {% csrf_token %}
               <input type="hidden" name="action" value="update_user">
@@ -106,11 +111,17 @@
                     <label class="form-check-label" for="active-{{ managed_user.id }}">Activo</label>
                   </div>
                 </div>
-                <div class="col-12 col-md-3 d-grid">
+                <div class="col-12 col-md-3 d-grid gap-2">
                   <button type="submit" class="btn btn-glass">Guardar cambios</button>
+                  {% if managed_user.role == "CLIENT" and row.client_account_id %}
+                    <a class="btn btn-red btn-sm" href="{% url 'team:client_detail' row.client_account_id %}">
+                      Asignar bots
+                    </a>
+                  {% endif %}
                 </div>
               </div>
             </form>
+            {% endwith %}
           {% empty %}
             <div class="empty-state p-4 text-center">
               <div class="h5 fw-semibold mb-2">No hay usuarios</div>
