@@ -20,13 +20,14 @@
 
 <body class="liquid">
 
-  <!-- Blobs globales -->
-  <div class="bg-blobs">
-    <div class="blob one"></div>
-    <div class="blob two"></div>
-  </div>
+<!-- Blob -->
+<div class="bg-blobs">
+  <div class="blob"></div>
+</div>
+
 
   <div class="page-wrap">
+    <div>
 
     <!-- NAVBAR -->
     <nav class="navbar navbar-expand-lg nav-glass sticky-top">
@@ -43,7 +44,7 @@
             <a class="btn btn-glass" href="{% url 'bots:dashboard' %}">Dashboard</a>
             <form method="post" action="{% url 'core:logout' %}" class="d-inline">
               {% csrf_token %}
-              <button type="submit" class="btn btn-red">Cerrar sesion</button>
+              <button type="submit" class="btn btn-red">Cerrar sesión</button>
             </form>
           {% else %}
             {% block navbar_buttons %}

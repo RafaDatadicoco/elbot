@@ -6,7 +6,6 @@
 {% block content %}
 <section class="container py-4 py-lg-5">
 
-  <!-- Header -->
   <div class="glass p-4 p-lg-5 mb-4">
     <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
       <div>
@@ -19,7 +18,6 @@
         </p>
       </div>
 
-      <!-- Mini badge / contador -->
       <div class="d-flex align-items-center gap-2">
         <span class="badge rounded-pill text-bg-light border">
           {% if bots %}{{ bots|length }}{% else %}0{% endif %} asignados
@@ -29,16 +27,17 @@
   </div>
 
   {% if bots %}
-    <!-- Grid de bots -->
     <div class="row g-3 g-lg-4">
       {% for bot in bots %}
         <div class="col-12 col-md-6 col-xl-4">
-          <a class="bot-card glass p-4 d-block text-decoration-none h-100"
+          <a class="glass p-4 d-block text-decoration-none h-100 text-dark"
              href="{% url 'bots:detail' bot.id %}">
             <div class="d-flex align-items-start justify-content-between gap-3">
               <div class="min-w-0">
                 <div class="d-flex align-items-center gap-2 mb-2">
-                  <div class="bot-icon">🤖</div>
+                  <div>
+                    <i class="bi bi-robot next"></i>
+                  </div>
                   <h2 class="h6 fw-semibold m-0 text-truncate">
                     {{ bot.nombre|default:bot.name|default:"Bot" }}
                   </h2>
@@ -67,7 +66,7 @@
               </div>
 
               <div class="ms-auto">
-                <span class="chev">→</span>
+                <i class="bi bi-arrow-right-circle-fill next"></i>
               </div>
             </div>
 
@@ -85,8 +84,7 @@
     </div>
 
   {% else %}
-    <!-- Estado vacío -->
-    <div class="glass p-4 p-lg-5 empty-state">
+    <div class="glass p-4 p-lg-5 overflow-hidden">
       <div class="row align-items-center g-4">
         <div class="col-12 col-lg-7">
           <div class="d-flex align-items-center gap-2 mb-2">
@@ -104,7 +102,9 @@
 
         <div class="col-12 col-lg-5">
           <div class="glass p-4 text-center">
-            <div class="display-6 mb-2">🫧</div>
+            <div class="mb-2">
+              <i class="bi bi-database-x next"></i>
+            </div>
             <div class="fw-semibold">Estado vacío</div>
             <div class="text-secondary small">
               No hay bots por mostrar.
@@ -116,34 +116,4 @@
   {% endif %}
 
 </section>
-
-<!-- Estilos locales del dashboard -->
-<style>
-  .bot-card{
-    transition: transform .15s ease, box-shadow .15s ease;
-    color: var(--ink);
-  }
-  .bot-card:hover{
-    transform: translateY(-2px);
-  }
-  .bot-icon{
-    width: 34px; height: 34px;
-    border-radius: 12px;
-    display:grid; place-items:center;
-    background: rgba(225,29,46,.10);
-    border: 1px solid rgba(225,29,46,.18);
-    flex: 0 0 auto;
-  }
-  .chev{
-    width: 34px; height: 34px;
-    border-radius: 999px;
-    display:grid; place-items:center;
-    background: rgba(255,255,255,.55);
-    border: 1px solid rgba(11,18,32,.10);
-    color: var(--ink);
-  }
-  .empty-state{
-    overflow:hidden;
-  }
-</style>
 {% endblock %}

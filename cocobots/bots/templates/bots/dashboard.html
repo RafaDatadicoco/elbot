@@ -4,10 +4,14 @@
 
 {% block content %}
 <section class="container py-4 py-lg-5">
+
   <div class="glass p-4 p-lg-5 mb-4">
     <div class="d-flex flex-column flex-lg-row justify-content-between gap-4">
       <div>
-        <span class="badge rounded-pill text-bg-light border mb-3">Rol: {{ role }}</span>
+        <span class="badge rounded-pill text-bg-light border mb-3">
+          <i class="bi bi-person-badge me-1"></i> Rol: {{ role }}
+        </span>
+
         <h1 class="h3 fw-semibold mb-2">
           {% if role == "CLIENT" %}
             Dashboard cliente
@@ -17,71 +21,103 @@
             Dashboard dev
           {% endif %}
         </h1>
+
         <p class="text-secondary mb-0">
           {% if role == "CLIENT" %}
-            Ve tus bots asignados y revisa conversaciones en modo lectura.
+            Ver tus bots y revisa conversaciones en modo lectura.
           {% elif role == "ADMIN" %}
             Revisa clientes, bots y conversaciones. El acceso a conversaciones es solo lectura.
           {% else %}
             Tienes visibilidad global del sistema y acceso operativo sobre la plataforma.
           {% endif %}
         </p>
+
         {% if can_manage_users or can_manage_clients %}
           <div class="mt-3 d-flex flex-wrap gap-2">
             {% if can_manage_clients %}
-              <a class="btn btn-glass btn-sm" href="{% url 'team:client_list' %}">Gestionar clientes</a>
-              <a class="btn btn-glass btn-sm" href="{% url 'team:bot_list' %}">Gestionar bots</a>
+              <a class="btn btn-glass btn-sm" href="{% url 'team:client_list' %}">
+                <i class="bi bi-people me-1"></i> Gestionar clientes
+              </a>
+              <a class="btn btn-glass btn-sm" href="{% url 'team:bot_list' %}">
+                <i class="bi bi-robot me-1"></i> Gestionar bots
+              </a>
             {% endif %}
             {% if can_manage_users %}
-            <a class="btn btn-glass btn-sm" href="{% url 'team:user_management' %}">Gestionar usuarios</a>
+              <a class="btn btn-glass btn-sm" href="{% url 'team:user_management' %}">
+                <i class="bi bi-person-gear me-1"></i> Gestionar usuarios
+              </a>
             {% endif %}
           </div>
         {% endif %}
       </div>
+
       <div class="text-lg-end">
         {% if client_account %}
-          <div class="fw-semibold">{{ client_account.nombre_cliente }}</div>
-          <div class="text-secondary small">{{ client_account.contacto_principal_email }}</div>
+          <div class="fw-semibold">
+            <i class="bi bi-building me-1"></i> {{ client_account.nombre_cliente }}
+          </div>
+          <div class="text-secondary small">
+            <i class="bi bi-envelope me-1"></i> {{ client_account.contacto_principal_email }}
+          </div>
         {% else %}
           <div class="fw-semibold">Vista global</div>
-          <div class="text-secondary small">Sin restriccion por cliente</div>
+          <div class="text-secondary small">Sin restricción por cliente</div>
         {% endif %}
       </div>
     </div>
   </div>
 
+
   <div class="row g-3 mb-4">
+
     <div class="col-6 col-lg-3">
       <div class="glass p-3 h-100">
-        <div class="text-secondary small">Bots visibles</div>
+        <div class="text-secondary small">
+          <i class="bi bi-robot me-1"></i> Bots visibles
+        </div>
         <div class="display-6 fw-semibold">{{ stats.bots }}</div>
       </div>
     </div>
+
     <div class="col-6 col-lg-3">
       <div class="glass p-3 h-100">
-        <div class="text-secondary small">Conversaciones</div>
+        <div class="text-secondary small">
+          <i class="bi bi-chat-dots me-1"></i> Conversaciones
+        </div>
         <div class="display-6 fw-semibold">{{ stats.conversations }}</div>
       </div>
     </div>
+
     <div class="col-6 col-lg-3">
       <div class="glass p-3 h-100">
-        <div class="text-secondary small">Mensajes</div>
+        <div class="text-secondary small">
+          <i class="bi bi-chat-text me-1"></i> Mensajes
+        </div>
         <div class="display-6 fw-semibold">{{ stats.messages }}</div>
       </div>
     </div>
+
     <div class="col-6 col-lg-3">
       <div class="glass p-3 h-100">
-        <div class="text-secondary small">Clientes</div>
+        <div class="text-secondary small">
+          <i class="bi bi-people me-1"></i> Clientes
+        </div>
         <div class="display-6 fw-semibold">{{ stats.clients }}</div>
       </div>
     </div>
+
   </div>
 
+
   <div class="row g-4">
+
     <div class="col-12 col-xl-7">
       <div class="glass p-4 h-100">
+
         <div class="d-flex justify-content-between align-items-center mb-3">
-          <h2 class="h5 fw-semibold m-0">Bots</h2>
+          <h2 class="h5 fw-semibold m-0">
+            <i class="bi bi-robot me-1"></i> Bots
+          </h2>
           <span class="text-secondary small">{{ bots|length }} visibles</span>
         </div>
 
@@ -89,85 +125,112 @@
           <div class="row g-3">
             {% for bot in bots %}
               <div class="col-12 col-md-6">
-                <a class="bot-card glass p-3 d-block text-decoration-none h-100" href="{% url 'bots:detail' bot.id %}">
+                <a class="glass p-3 d-block text-decoration-none text-dark h-100"
+                   href="{% url 'bots:detail' bot.id %}">
+
                   <div class="d-flex justify-content-between gap-3">
                     <div>
-                      <div class="fw-semibold mb-1">{{ bot.name }}</div>
-                      <div class="text-secondary small mb-2">{{ bot.description|truncatechars:110 }}</div>
-                      <span class="badge rounded-pill text-bg-light border">{{ bot.status }}</span>
+                      <div class="fw-semibold mb-1">
+                        <i class="bi bi-cpu me-1"></i> {{ bot.name }}
+                      </div>
+
+                      <div class="text-secondary small mb-2">
+                        {{ bot.description|truncatechars:110 }}
+                      </div>
+
+                      <span class="badge rounded-pill text-bg-light border">
+                        {{ bot.status }}
+                      </span>
                     </div>
-                    <span class="chev">-></span>
+
+                    <div>
+                      <i class="bi bi-arrow-right-circle-fill next"></i>
+                    </div>
                   </div>
+
                 </a>
               </div>
             {% endfor %}
           </div>
         {% else %}
-          <div class="empty-state p-4 text-center">
+
+          <div class="glass p-4 text-center">
+            <div class="mb-2">
+              <i class="bi bi-robot next"></i>
+            </div>
             <div class="h5 fw-semibold mb-2">No hay bots visibles</div>
-            <div class="text-secondary">Cuando se asignen bots a tu cuenta apareceran aqui.</div>
+            <div class="text-secondary">
+              Cuando se asignen bots a tu cuenta aparecerán aquí
+            </div>
           </div>
+
         {% endif %}
       </div>
     </div>
 
+
     <div class="col-12 col-xl-5">
       <div class="glass p-4 h-100">
+
         <div class="d-flex justify-content-between align-items-center mb-3">
-          <h2 class="h5 fw-semibold m-0">Conversaciones recientes</h2>
-          <span class="text-secondary small">Ultimas 5</span>
+          <h2 class="h5 fw-semibold m-0">
+            <i class="bi bi-chat-dots me-1"></i> Conversaciones recientes
+          </h2>
+          <span class="text-secondary small">Últimas 5</span>
         </div>
 
         {% if recent_conversations %}
           <div class="d-flex flex-column gap-3">
+
             {% for conversation in recent_conversations %}
-              <a class="conversation-card glass p-3 text-decoration-none" href="{% url 'bots:conversation_detail' conversation.id %}">
+              <a class="glass p-3 text-decoration-none text-dark"
+                 href="{% url 'bots:conversation_detail' conversation.id %}">
+
                 <div class="d-flex justify-content-between gap-3">
                   <div>
-                    <div class="fw-semibold">{{ conversation.end_user.display_name|default:"Sin nombre" }}</div>
-                    <div class="text-secondary small">{{ conversation.bot.name }}</div>
+                    <div class="fw-semibold">
+                      <i class="bi bi-person me-1"></i>
+                      {{ conversation.end_user.display_name|default:"Sin nombre" }}
+                    </div>
+
+                    <div class="text-secondary small">
+                      <i class="bi bi-robot me-1"></i>
+                      {{ conversation.bot.name }}
+                    </div>
                   </div>
-                  <span class="badge rounded-pill text-bg-light border">{{ conversation.status }}</span>
+
+                  <span class="badge rounded-pill text-bg-light border">
+                    {{ conversation.status }}
+                  </span>
                 </div>
+
                 <div class="text-secondary small mt-2">
+                  <i class="bi bi-clock me-1"></i>
                   Ultima actividad: {{ conversation.last_activity_at|date:"d/m/Y H:i" }}
                 </div>
+
               </a>
             {% endfor %}
+
           </div>
+
         {% else %}
-          <div class="empty-state p-4 text-center">
+
+          <div class="glass p-4 text-center">
+            <div class="mb-2">
+              <i class="bi bi-chat-square-text next"></i>
+            </div>
             <div class="h5 fw-semibold mb-2">No hay conversaciones</div>
-            <div class="text-secondary">Todavia no existen conversaciones para los bots visibles.</div>
+            <div class="text-secondary">
+              Todavia no existen conversaciones para los bots visibles.
+            </div>
           </div>
+
         {% endif %}
       </div>
     </div>
-  </div>
-</section>
 
-<style>
-  .bot-card,
-  .conversation-card {
-    color: var(--ink);
-    transition: transform .15s ease;
-  }
-  .bot-card:hover,
-  .conversation-card:hover {
-    transform: translateY(-2px);
-  }
-  .chev {
-    width: 32px;
-    height: 32px;
-    border-radius: 999px;
-    display: grid;
-    place-items: center;
-    background: rgba(255, 255, 255, .55);
-    border: 1px solid rgba(11, 18, 32, .10);
-  }
-  .empty-state {
-    border: 1px dashed rgba(11, 18, 32, .15);
-    border-radius: 24px;
-  }
-</style>
+  </div>
+
+</section>
 {% endblock %}

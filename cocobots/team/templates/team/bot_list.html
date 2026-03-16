@@ -4,41 +4,66 @@
 
 {% block content %}
 <section class="container py-4 py-lg-5">
+
   <div class="glass p-4 p-lg-5 mb-4">
     <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
       <div>
-        <a href="{% url 'bots:dashboard' %}" class="text-decoration-none small">&larr; Volver al dashboard</a>
-        <h1 class="h3 fw-semibold mt-2 mb-2">Gestion de bots</h1>
-        <p class="text-secondary mb-0">Crea los bots que luego usaras en asignacion y en webhooks de WhatsApp.</p>
+        <a href="{% url 'bots:dashboard' %}" class="text-decoration-none small">
+          <i class="bi bi-arrow-left me-1"></i> Volver al dashboard
+        </a>
+        <h1 class="h3 fw-semibold mt-2 mb-2">
+          <i class="bi bi-robot me-1"></i> Gestión de bots
+        </h1>
+        <p class="text-secondary mb-0">
+          Crea los bots que luego usarás en asignación y en webhooks de WhatsApp.
+        </p>
       </div>
-      <div class="badge rounded-pill text-bg-light border align-self-start">ADMIN / DEV</div>
+      <div class="badge rounded-pill text-bg-light border align-self-start">
+        <i class="bi bi-shield-lock me-1"></i> ADMIN / DEV
+      </div>
     </div>
   </div>
 
   {% if messages %}
     <div class="mb-4 d-flex flex-column gap-2">
       {% for message in messages %}
-        <div class="glass p-3 {% if message.tags == 'error' %}error-box{% endif %}">{{ message }}</div>
+        <div class="glass p-3 {% if message.tags == 'error' %}text-danger{% endif %}">
+          {% if message.tags == 'error' %}
+            <i class="bi bi-exclamation-triangle me-2"></i>
+          {% else %}
+            <i class="bi bi-info-circle me-2"></i>
+          {% endif %}
+          {{ message }}
+        </div>
       {% endfor %}
     </div>
   {% endif %}
 
   <div class="row g-4">
+
     <div class="col-12 col-xl-5">
       <div class="glass p-4 h-100">
-        <h2 class="h5 fw-semibold mb-3">Crear bot</h2>
+        <h2 class="h5 fw-semibold mb-3">
+          <i class="bi bi-plus-circle me-1"></i> Crear bot
+        </h2>
+
         <form method="post" class="d-flex flex-column gap-3">
           {% csrf_token %}
 
           {% for field in form %}
             <div>
-              <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              <label class="form-label fw-semibold" for="{{ field.id_for_label }}">
+                {{ field.label }}
+              </label>
               {{ field }}
             </div>
           {% endfor %}
 
           {% if form.errors %}
-            <div class="glass p-3 error-box">
+            <div class="glass p-3 text-danger">
+              <div class="fw-semibold mb-2">
+                <i class="bi bi-exclamation-octagon me-1"></i> Revisa los campos
+              </div>
               {% for field in form %}
                 {% for error in field.errors %}
                   <div class="small">{{ error }}</div>
@@ -47,7 +72,9 @@
             </div>
           {% endif %}
 
-          <button type="submit" class="btn btn-red">Crear bot</button>
+          <button type="submit" class="btn btn-red">
+            <i class="bi bi-check-circle me-1"></i> Crear bot
+          </button>
         </form>
       </div>
     </div>
@@ -55,43 +82,53 @@
     <div class="col-12 col-xl-7">
       <div class="glass p-4 h-100">
         <div class="d-flex justify-content-between align-items-center mb-3">
-          <h2 class="h5 fw-semibold m-0">Bots</h2>
+          <h2 class="h5 fw-semibold m-0">
+            <i class="bi bi-list-ul me-1"></i> Bots
+          </h2>
           <span class="text-secondary small">{{ bots|length }} registrados</span>
         </div>
 
         <div class="d-flex flex-column gap-3">
           {% for bot in bots %}
             <div class="glass p-3">
-              <div class="fw-semibold">{{ bot.name }}</div>
-              <div class="text-secondary small">{{ bot.description|truncatechars:120 }}</div>
+              <div class="fw-semibold">
+                <i class="bi bi-cpu me-1"></i> {{ bot.name }}
+              </div>
+
+              <div class="text-secondary small">
+                {{ bot.description|truncatechars:120 }}
+              </div>
+
               <div class="row g-2 mt-2 small text-secondary">
-                <div class="col-12 col-md-6">bot_external_id: {{ bot.bot_external_id }}</div>
-                <div class="col-12 col-md-6">business_phone_number_id: {{ bot.external_phone_number_id|default:"-" }}</div>
-                <div class="col-12 col-md-6">provider: {{ bot.provider }}</div>
-                <div class="col-12 col-md-6">channel: {{ bot.channel_type }}</div>
+                <div class="col-12 col-md-6">
+                  <i class="bi bi-hash me-1"></i> bot_external_id: {{ bot.bot_external_id }}
+                </div>
+                <div class="col-12 col-md-6">
+                  <i class="bi bi-telephone me-1"></i> business_phone_number_id: {{ bot.external_phone_number_id|default:"-" }}
+                </div>
+                <div class="col-12 col-md-6">
+                  <i class="bi bi-diagram-3 me-1"></i> provider: {{ bot.provider }}
+                </div>
+                <div class="col-12 col-md-6">
+                  <i class="bi bi-chat-dots me-1"></i> channel: {{ bot.channel_type }}
+                </div>
               </div>
             </div>
           {% empty %}
-            <div class="empty-state p-4 text-center">
+            <div class="glass p-4 text-center">
+              <div class="mb-2">
+                <i class="bi bi-robot next"></i>
+              </div>
               <div class="h5 fw-semibold mb-2">No hay bots</div>
-              <div class="text-secondary">Crea el primero para que los webhooks de n8n puedan resolverlo.</div>
+              <div class="text-secondary">
+                Crea el primero para que los webhooks de n8n puedan resolverlo.
+              </div>
             </div>
           {% endfor %}
         </div>
       </div>
     </div>
+
   </div>
 </section>
-
-<style>
-  .error-box {
-    border-color: rgba(225, 29, 46, .28);
-    background: rgba(225, 29, 46, .06);
-    color: #c51625;
-  }
-  .empty-state {
-    border: 1px dashed rgba(11, 18, 32, .15);
-    border-radius: 24px;
-  }
-</style>
 {% endblock %}

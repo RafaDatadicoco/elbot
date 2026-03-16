@@ -4,91 +4,155 @@
 
 {% block content %}
 <section class="container py-4 py-lg-5">
+
   <div class="glass p-4 p-lg-5 mb-4">
     <div class="d-flex flex-column flex-lg-row justify-content-between gap-4">
+
       <div>
-        <a href="{% url 'bots:detail' bot.id %}" class="text-decoration-none small">&larr; Volver al bot</a>
-        <h1 class="h3 fw-semibold mt-2 mb-2">{{ conversation.end_user.display_name|default:"Usuario final" }}</h1>
+        <a href="{% url 'bots:detail' bot.id %}" class="text-decoration-none small">
+          <i class="bi bi-arrow-left me-1"></i> Volver al bot
+        </a>
+
+        <h1 class="h3 fw-semibold mt-2 mb-2">
+          <i class="bi bi-person-circle me-1"></i>
+          {{ conversation.end_user.display_name|default:"Usuario final" }}
+        </h1>
+
         <p class="text-secondary mb-0">
-          {{ bot.name }} | {{ conversation.channel_type|default:conversation.end_user.channel_type|default:"Canal sin definir" }}
+          <i class="bi bi-robot me-1"></i> {{ bot.name }}
+          |
+          <i class="bi bi-chat-dots me-1"></i>
+          {{ conversation.channel_type|default:conversation.end_user.channel_type|default:"Canal sin definir" }}
         </p>
       </div>
+
       <div class="d-flex flex-column align-items-lg-end gap-2">
-        <span class="badge rounded-pill text-bg-light border">{{ conversation.status }}</span>
-        <span class="text-secondary small">Rol actual: {{ role }}</span>
+        <span class="badge rounded-pill text-bg-light border">
+          {{ conversation.status }}
+        </span>
+        <span class="text-secondary small">
+          <i class="bi bi-person-badge me-1"></i> Rol actual: {{ role }}
+        </span>
       </div>
+
     </div>
   </div>
 
+
   <div class="row g-4">
+
     <div class="col-12 col-xl-8">
+
       <div class="glass p-4">
+
         <div class="d-flex justify-content-between align-items-center mb-3">
-          <h2 class="h5 fw-semibold m-0">Historial</h2>
-          <span class="text-secondary small">{{ messages|length }} mensajes</span>
+          <h2 class="h5 fw-semibold m-0">
+            <i class="bi bi-clock-history me-1"></i> Historial
+          </h2>
+          <span class="text-secondary small">
+            {{ messages|length }} mensajes
+          </span>
         </div>
 
         {% if messages %}
+
           <div class="d-flex flex-column gap-3">
+
             {% for message in messages %}
-              <div class="message-card glass p-3 {% if message.direction == 'outbound' %}outbound{% endif %}">
+
+              <div class="msg {% if message.direction == 'outbound' %}user{% endif %}">
+
                 <div class="d-flex justify-content-between gap-3 mb-2">
+
                   <div class="fw-semibold">
+                    <i class="bi bi-person me-1"></i>
                     {{ message.sent_by_type|default:"sistema"|upper }}
+
                     {% if message.sent_by_user %}
-                      <span class="text-secondary small">· {{ message.sent_by_user.email }}</span>
+                      <span class="text-secondary small">
+                        · {{ message.sent_by_user.email }}
+                      </span>
                     {% endif %}
                   </div>
-                  <div class="text-secondary small">{{ message.created_at|date:"d/m/Y H:i" }}</div>
+
+                  <div class="text-secondary small">
+                    <i class="bi bi-clock me-1"></i>
+                    {{ message.created_at|date:"D/M/A H:i" }}
+                  </div>
+
                 </div>
-                <div>{{ message.content }}</div>
+
+                <div>
+                  {{ message.content }}
+                </div>
+
                 <div class="text-secondary small mt-2">
-                  Estado: {{ message.delivery_status|default:"sin estado" }}
+                  <i class="bi bi-check-circle me-1"></i>
+                  Estado: {{ message.delivery_status|default:"Sin estado" }}
+
                   {% if message.external_message_id %}
-                    | Ref externa: {{ message.external_message_id }}
+                    | <i class="bi bi-link-45deg"></i> Ref externa: {{ message.external_message_id }}
                   {% endif %}
                 </div>
+
               </div>
+
             {% endfor %}
+
           </div>
+
         {% else %}
-          <div class="empty-state p-4 text-center">
+
+          <div class="glass p-4 text-center">
+            <div class="mb-2">
+              <i class="bi bi-chat-square-text next"></i>
+            </div>
             <div class="h5 fw-semibold mb-2">No hay mensajes registrados</div>
-            <div class="text-secondary">Esta conversacion aun no tiene historial.</div>
+            <div class="text-secondary">
+              Esta conversación no tiene historial.
+            </div>
           </div>
+
         {% endif %}
+
       </div>
+
     </div>
 
+
     <div class="col-12 col-xl-4">
+
       <div class="glass p-4">
-        <h2 class="h5 fw-semibold mb-3">Vista del dashboard</h2>
-        <div class="empty-state p-4">
-          <div class="fw-semibold mb-2">Solo lectura</div>
+
+        <h2 class="h5 fw-semibold mb-3">
+          <i class="bi bi-layout-text-window me-1"></i> Vista del dashboard
+        </h2>
+
+        <div class="glass p-4">
+
+          <div class="fw-semibold mb-2">
+            <i class="bi bi-eye me-1"></i> Solo lectura
+          </div>
+
           <div class="text-secondary small mb-3">
-            Las respuestas a usuarios se envian desde WhatsApp a traves del workflow de n8n.
+            Las respuestas a usuarios se envían desde WhatsApp a través del workflow de n8n.
             Esta vista solo muestra historial, estado y actividad.
           </div>
+
           <div class="text-secondary small">
+
             {% if conversation_is_open %}
-              La conversacion esta abierta en el canal externo.
+              <i class="bi bi-unlock me-1"></i>
+              La conversación está abierta en el canal externo.
             {% else %}
-              La conversacion esta cerrada en el canal externo.
+              <i class="bi bi-lock me-1"></i>
+              La conversación está cerrada en el canal externo.
             {% endif %}
+
           </div>
         </div>
       </div>
     </div>
   </div>
 </section>
-
-<style>
-  .message-card.outbound {
-    border-color: rgba(225, 29, 46, .2);
-  }
-  .empty-state {
-    border: 1px dashed rgba(11, 18, 32, .15);
-    border-radius: 24px;
-  }
-</style>
 {% endblock %}

@@ -4,64 +4,112 @@
 
 {% block content %}
 <section class="container py-4 py-lg-5">
+
   <div class="glass p-4 p-lg-5 mb-4">
     <div class="d-flex flex-column flex-lg-row justify-content-between gap-4">
+
       <div>
-        <a href="{% url 'bots:dashboard' %}" class="text-decoration-none small">&larr; Volver al dashboard</a>
-        <h1 class="h3 fw-semibold mt-2 mb-2">{{ bot.name }}</h1>
-        <p class="text-secondary mb-0">{{ bot.description }}</p>
+        <a href="{% url 'bots:dashboard' %}" class="text-decoration-none small">
+          <i class="bi bi-arrow-left me-1"></i> Volver al dashboard
+        </a>
+
+        <h1 class="h3 fw-semibold mt-2 mb-2">
+          <i class="bi bi-robot me-1"></i> {{ bot.name }}
+        </h1>
+
+        <p class="text-secondary mb-0">
+          {{ bot.description }}
+        </p>
       </div>
+
       <div class="d-flex flex-column align-items-lg-end gap-2">
-        <span class="badge rounded-pill text-bg-light border">{{ bot.status }}</span>
-        <span class="text-secondary small">Rol actual: {{ role }}</span>
+        <span class="badge rounded-pill text-bg-light border">
+          {{ bot.status }}
+        </span>
+        <span class="text-secondary small">
+          <i class="bi bi-person-badge me-1"></i> Rol actual: {{ role }}
+        </span>
       </div>
+
     </div>
   </div>
+
 
   <div class="glass p-4">
+
     <div class="d-flex justify-content-between align-items-center mb-3">
-      <h2 class="h5 fw-semibold m-0">Conversaciones</h2>
-      <span class="text-secondary small">{{ conversations|length }} registradas</span>
+      <h2 class="h5 fw-semibold m-0">
+        <i class="bi bi-chat-dots me-1"></i> Conversaciones
+      </h2>
+      <span class="text-secondary small">
+        {{ conversations|length }} registradas
+      </span>
     </div>
 
-    {% if conversations %}
-      <div class="d-flex flex-column gap-3">
-        {% for conversation in conversations %}
-          <a class="conversation-card glass p-3 text-decoration-none" href="{% url 'bots:conversation_detail' conversation.id %}">
-            <div class="d-flex justify-content-between gap-3">
-              <div>
-                <div class="fw-semibold">{{ conversation.end_user.display_name|default:"Usuario final" }}</div>
-                <div class="text-secondary small">{{ conversation.end_user.channel_type|default:"Canal no definido" }}</div>
-              </div>
-              <span class="badge rounded-pill text-bg-light border">{{ conversation.status }}</span>
-            </div>
-            <div class="text-secondary small mt-2">
-              Iniciada: {{ conversation.started_at|date:"d/m/Y H:i" }} | Ultima actividad:
-              {{ conversation.last_activity_at|date:"d/m/Y H:i" }}
-            </div>
-          </a>
-        {% endfor %}
-      </div>
-    {% else %}
-      <div class="empty-state p-4 text-center">
-        <div class="h5 fw-semibold mb-2">No hay conversaciones para este bot</div>
-        <div class="text-secondary">Cuando entren interacciones, apareceran listadas aqui.</div>
-      </div>
-    {% endif %}
-  </div>
-</section>
 
-<style>
-  .conversation-card {
-    color: var(--ink);
-    transition: transform .15s ease;
-  }
-  .conversation-card:hover {
-    transform: translateY(-2px);
-  }
-  .empty-state {
-    border: 1px dashed rgba(11, 18, 32, .15);
-    border-radius: 24px;
-  }
-</style>
+    {% if conversations %}
+
+      <div class="d-flex flex-column gap-3">
+
+        {% for conversation in conversations %}
+
+          <a class="glass p-3 text-decoration-none text-dark"
+             href="{% url 'bots:conversation_detail' conversation.id %}">
+
+            <div class="d-flex justify-content-between gap-3">
+
+              <div>
+                <div class="fw-semibold">
+                  <i class="bi bi-person me-1"></i>
+                  {{ conversation.end_user.display_name|default:"Usuario final" }}
+                </div>
+
+                <div class="text-secondary small">
+                  <i class="bi bi-chat-left-dots me-1"></i>
+                  {{ conversation.end_user.channel_type|default:"Canal no definido" }}
+                </div>
+              </div>
+
+              <span class="badge rounded-pill text-bg-light border">
+                {{ conversation.status }}
+              </span>
+
+            </div>
+
+            <div class="text-secondary small mt-2">
+              <i class="bi bi-clock me-1"></i>
+              Iniciada: {{ conversation.started_at|date:"d/m/Y H:i" }}
+              |
+              Última actividad: {{ conversation.last_activity_at|date:"d/m/Y H:i" }}
+            </div>
+
+          </a>
+
+        {% endfor %}
+
+      </div>
+
+    {% else %}
+
+      <div class="glass p-4 text-center">
+
+        <div class="mb-2">
+          <i class="bi bi-chat-square-text next"></i>
+        </div>
+
+        <div class="h5 fw-semibold mb-2">
+          No hay conversaciones para este bot
+        </div>
+
+        <div class="text-secondary">
+          Las conversaciones aparecerán listadas aquí.
+        </div>
+
+      </div>
+
+    {% endif %}
+
+  </div>
+
+</section>
 {% endblock %}

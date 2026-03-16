@@ -4,16 +4,32 @@
 
 {% block content %}
 <section class="container py-4 py-lg-5">
+
   <div class="glass p-4 p-lg-5 mb-4">
     <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
       <div>
-        <a href="{% url 'team:client_list' %}" class="text-decoration-none small">&larr; Volver a clientes</a>
-        <h1 class="h3 fw-semibold mt-2 mb-2">{{ client_account.nombre_cliente }}</h1>
-        <p class="text-secondary mb-0">{{ client_account.contacto_principal_email }}</p>
+        <a href="{% url 'team:client_list' %}" class="text-decoration-none small">
+          <i class="bi bi-arrow-left me-1"></i> Volver a clientes
+        </a>
+        <h1 class="h3 fw-semibold mt-2 mb-2">
+          <i class="bi bi-building me-1"></i> {{ client_account.nombre_cliente }}
+        </h1>
+        <p class="text-secondary mb-0">
+          <i class="bi bi-envelope me-1"></i> {{ client_account.contacto_principal_email }}
+        </p>
       </div>
+
       <div class="d-flex flex-column align-items-lg-end gap-2">
-        <span class="badge rounded-pill text-bg-light border">{% if client_account.estado %}Activo{% else %}Inactivo{% endif %}</span>
-        <span class="text-secondary small">Creado: {{ client_account.created_at|date:"d/m/Y" }}</span>
+        <span class="badge rounded-pill text-bg-light border">
+          {% if client_account.estado %}
+            <i class="bi bi-check-circle me-1"></i> Activo
+          {% else %}
+            <i class="bi bi-x-circle me-1"></i> Inactivo
+          {% endif %}
+        </span>
+        <span class="text-secondary small">
+          <i class="bi bi-calendar3 me-1"></i> Creado: {{ client_account.created_at|date:"d/m/Y" }}
+        </span>
       </div>
     </div>
   </div>
@@ -21,25 +37,42 @@
   {% if messages %}
     <div class="mb-4 d-flex flex-column gap-2">
       {% for message in messages %}
-        <div class="glass p-3">{{ message }}</div>
+        <div class="glass p-3">
+          <i class="bi bi-info-circle me-2"></i>{{ message }}
+        </div>
       {% endfor %}
     </div>
   {% endif %}
 
   <div class="row g-4">
+
     <div class="col-12 col-xl-4">
       <div class="glass p-4 h-100">
-        <h2 class="h5 fw-semibold mb-3">Usuarios asociados</h2>
+        <h2 class="h5 fw-semibold mb-3">
+          <i class="bi bi-people me-1"></i> Usuarios asociados
+        </h2>
+
         <div class="d-flex flex-column gap-3">
           {% for membership in memberships %}
             <div class="glass p-3">
-              <div class="fw-semibold">{{ membership.user.first_name|default:"Sin nombre" }}</div>
-              <div class="text-secondary small">{{ membership.user.email }}</div>
-              <div class="text-secondary small">Rol sistema: {{ membership.user.role }}</div>
-              <div class="text-secondary small">Rol cliente: {{ membership.rol_en_cliente }}</div>
+              <div class="fw-semibold">
+                <i class="bi bi-person me-1"></i> {{ membership.user.first_name|default:"Sin nombre" }}
+              </div>
+              <div class="text-secondary small">
+                <i class="bi bi-envelope me-1"></i> {{ membership.user.email }}
+              </div>
+              <div class="text-secondary small">
+                <i class="bi bi-person-badge me-1"></i> Rol sistema: {{ membership.user.role }}
+              </div>
+              <div class="text-secondary small">
+                <i class="bi bi-diagram-2 me-1"></i> Rol cliente: {{ membership.rol_en_cliente }}
+              </div>
             </div>
           {% empty %}
-            <div class="empty-state p-4 text-center">
+            <div class="glass p-4 text-center">
+              <div class="mb-2">
+                <i class="bi bi-people next"></i>
+              </div>
               <div class="text-secondary">No hay usuarios asociados a este cliente.</div>
             </div>
           {% endfor %}
@@ -48,9 +81,12 @@
     </div>
 
     <div class="col-12 col-xl-8">
+
       <div class="glass p-4 mb-4">
         <div class="d-flex justify-content-between align-items-center mb-3">
-          <h2 class="h5 fw-semibold m-0">Bots asignados</h2>
+          <h2 class="h5 fw-semibold m-0">
+            <i class="bi bi-robot me-1"></i> Bots asignados
+          </h2>
           <span class="text-secondary small">{{ active_assignments|length }} activos</span>
         </div>
 
@@ -59,9 +95,12 @@
             <div class="glass p-3">
               <div class="row g-3 align-items-center">
                 <div class="col-12 col-md-7">
-                  <div class="fw-semibold">{{ assignment.bot.name }}</div>
+                  <div class="fw-semibold">
+                    <i class="bi bi-cpu me-1"></i> {{ assignment.bot.name }}
+                  </div>
                   <div class="text-secondary small">{{ assignment.bot.description|truncatechars:120 }}</div>
                   <div class="text-secondary small mt-1">
+                    <i class="bi bi-calendar-event me-1"></i>
                     Asignado: {{ assignment.assigned_at|date:"d/m/Y H:i" }}
                     {% if assignment.assigned_by_user %}
                       · por {{ assignment.assigned_by_user.email }}
@@ -73,13 +112,18 @@
                     {% csrf_token %}
                     <input type="hidden" name="action" value="remove_bot">
                     <input type="hidden" name="bot_id" value="{{ assignment.bot.id }}">
-                    <button type="submit" class="btn btn-red">Remover bot</button>
+                    <button type="submit" class="btn btn-red">
+                      <i class="bi bi-trash me-1"></i> Remover bot
+                    </button>
                   </form>
                 </div>
               </div>
             </div>
           {% empty %}
-            <div class="empty-state p-4 text-center">
+            <div class="glass p-4 text-center">
+              <div class="mb-2">
+                <i class="bi bi-robot next"></i>
+              </div>
               <div class="text-secondary">Este cliente no tiene bots asignados.</div>
             </div>
           {% endfor %}
@@ -88,7 +132,9 @@
 
       <div class="glass p-4">
         <div class="d-flex justify-content-between align-items-center mb-3">
-          <h2 class="h5 fw-semibold m-0">Bots disponibles</h2>
+          <h2 class="h5 fw-semibold m-0">
+            <i class="bi bi-plus-circle me-1"></i> Bots disponibles
+          </h2>
           <span class="text-secondary small">{{ available_bots|length }} disponibles</span>
         </div>
 
@@ -97,22 +143,31 @@
             <div class="glass p-3">
               <div class="row g-3 align-items-center">
                 <div class="col-12 col-md-7">
-                  <div class="fw-semibold">{{ bot.name }}</div>
+                  <div class="fw-semibold">
+                    <i class="bi bi-cpu me-1"></i> {{ bot.name }}
+                  </div>
                   <div class="text-secondary small">{{ bot.description|truncatechars:120 }}</div>
-                  <div class="text-secondary small mt-1">Estado: {{ bot.status }}</div>
+                  <div class="text-secondary small mt-1">
+                    <i class="bi bi-check-circle me-1"></i> Estado: {{ bot.status }}
+                  </div>
                 </div>
                 <div class="col-12 col-md-5">
                   <form method="post" class="d-grid">
                     {% csrf_token %}
                     <input type="hidden" name="action" value="assign_bot">
                     <input type="hidden" name="bot_id" value="{{ bot.id }}">
-                    <button type="submit" class="btn btn-glass">Asignar bot</button>
+                    <button type="submit" class="btn btn-glass">
+                      <i class="bi bi-plus-lg me-1"></i> Asignar bot
+                    </button>
                   </form>
                 </div>
               </div>
             </div>
           {% empty %}
-            <div class="empty-state p-4 text-center">
+            <div class="glass p-4 text-center">
+              <div class="mb-2">
+                <i class="bi bi-inboxes next"></i>
+              </div>
               <div class="text-secondary">No hay bots disponibles para asignar.</div>
             </div>
           {% endfor %}
@@ -121,11 +176,4 @@
     </div>
   </div>
 </section>
-
-<style>
-  .empty-state {
-    border: 1px dashed rgba(11, 18, 32, .15);
-    border-radius: 24px;
-  }
-</style>
 {% endblock %}
