@@ -76,16 +76,10 @@ body{
   transform: translateY(-1px);
 }
 
-/*.btn-glass{
-  border-radius:999px;
-  padding:.85rem 1.1rem;
-  background: rgba(255,255,255,.55);
-  border: 1px solid rgba(11,18,32,.12);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}*/
-
 .btn-glass{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;  
   border-radius:999px;
   padding:.85rem 1.1rem;
   background: rgba(255,255,255,.55);
@@ -204,6 +198,13 @@ a.glass:hover .open-indicator{
   border-color: #16a34a;
   transform: scale(1.08);
   box-shadow: 0 10px 24px rgba(22,163,74,.28);
+}
+
+/* Variante pequeña */
+.open-indicator.sm{
+  width: 32px;
+  height: 32px;
+  font-size: 1.2rem;
 }
 
 a.glass:hover{

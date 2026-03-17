@@ -23,16 +23,16 @@
         {% if can_manage_users or can_manage_clients %}
           <div class="d-flex flex-wrap gap-2">
             {% if can_manage_clients %}
-              <a class="btn btn-glass btn-sm" href="{% url 'team:client_list' %}">
-                <i class="bi bi-people me-1"></i> Gestionar clientes
+              <a class="btn-glass" href="{% url 'team:client_list' %}">
+                Gestionar clientes
               </a>
-              <a class="btn btn-glass btn-sm" href="{% url 'team:bot_list' %}">
-                <i class="bi bi-robot me-1"></i> Gestionar bots
+              <a class="btn-glass" href="{% url 'team:bot_list' %}">
+                Gestionar bots
               </a>
             {% endif %}
             {% if can_manage_users %}
-              <a class="btn btn-glass btn-sm" href="{% url 'team:user_management' %}">
-                <i class="bi bi-person-gear me-1"></i> Gestionar usuarios
+              <a class="btn-glass" href="{% url 'team:user_management' %}">
+                Gestionar usuarios
               </a>
             {% endif %}
           </div>
