@@ -1,5 +1,5 @@
 :root{
-  --red:#e11d2e;
+  --red:#f24c31;
   --ink:#0b1220;
   --glass: rgba(255,255,255,.58);
   --stroke: rgba(255,255,255,.55);
@@ -76,13 +76,41 @@ body{
   transform: translateY(-1px);
 }
 
-.btn-glass{
+/*.btn-glass{
   border-radius:999px;
   padding:.85rem 1.1rem;
   background: rgba(255,255,255,.55);
   border: 1px solid rgba(11,18,32,.12);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+}*/
+
+.btn-glass{
+  border-radius:999px;
+  padding:.85rem 1.1rem;
+  background: rgba(255,255,255,.55);
+  border: 1px solid rgba(11,18,32,.25);
+  color: var(--ink);
+
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  transition: all .25s ease;
+}
+
+/* Hover → modo danger */
+.btn-glass:hover{
+  color: var(--red);
+  border-color: var(--red);
+  background: rgba(225,29,46,.08);
+  box-shadow: 0 10px 25px rgba(225,29,46,.15);
+  transform: translateY(-2px);
+}
+
+/* Active (click) */
+.btn-glass:active{
+  transform: translateY(0);
+  box-shadow: 0 5px 15px rgba(225,29,46,.12);
 }
 
 /* Simple chat card */
@@ -118,4 +146,34 @@ body{
 .next {
   font-size: 24px;
   color: var(--red);
+}
+
+/* Base status */
+.status-badge{
+  display:inline-block;
+  padding: .35rem .7rem;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 500;
+
+  background: rgba(255,255,255,.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  border: 1px solid rgba(11,18,32,.15);
+  transition: all .2s ease;
+}
+
+/* Activo (verde) */
+.status-active{
+  color: #05827a;
+  border-color: rgba(3, 65, 61);
+  background: rgba(1,17,16);
+}
+
+/* Inactivo (rojo) */
+.status-inactive{
+  color: var(--red);
+  border-color: rgba(225,29,46,.35);
+  background: rgba(225,29,46,.10);
 }
