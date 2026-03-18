@@ -55,7 +55,11 @@
 
                   <div class="fw-semibold">
                     <i class="bi bi-person me-1"></i>
-                    {{ message.sent_by_type|default:"sistema"|upper }}
+                    {% if message.sent_by_type == "end_user" %}
+                      {{ conversation.end_user.display_name|default:"Usuario final" }}
+                    {% else %}
+                      {{ message.sent_by_type|default:"sistema"|upper }}
+                    {% endif %}
 
                     {% if message.sent_by_user %}
                       <span class="text-secondary small">

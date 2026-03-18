@@ -86,8 +86,8 @@ DATABASES = {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": "cocobots_db",
         "USER": "postgres",
-        #"PASSWORD": "11122004",
-        "PASSWORD": "mafe",
+        "PASSWORD": "11122004",
+        #"PASSWORD": "mafe",
         "HOST": "127.0.0.1",
         "PORT": "5432",
     }
