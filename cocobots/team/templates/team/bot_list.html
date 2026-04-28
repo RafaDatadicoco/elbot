@@ -1,17 +1,17 @@
 {% extends "core/base.html" %}
 
-{% block title %}Gestion de bots{% endblock %}
+{% block title %}Gestión de bots{% endblock %}
+{% block page_title %}Gestión de bots{% endblock %}
 
 {% block content %}
-<section class="container py-4 py-lg-5">
 
-  <div class="glass p-4 p-lg-5 mb-4">
+  <div class="glass p-4 p-lg-5 mb-4 rounded-4">
     <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
       <div>
-        <a href="{% url 'bots:dashboard' %}" class="text-decoration-none small">
+        <a href="{% url 'bots:dashboard' %}" class="text-decoration-none small text-orange mb-2 d-inline-block">
           <i class="bi bi-arrow-left"></i> Volver al dashboard
         </a>
-        <h1 class="h3 fw-semibold mt-2 mb-2">
+        <h1 class="h3 fw-semibold mt-1 mb-2">
           <i class="bi bi-robot"></i> Gestión de bots
         </h1>
         <p class="text-secondary mb-0">
@@ -24,11 +24,11 @@
   {% if messages %}
     <div class="mb-4 d-flex flex-column gap-2">
       {% for message in messages %}
-        <div class="glass p-3 {% if message.tags == 'error' %}text-danger{% endif %}">
+        <div class="glass p-3 rounded-4 {% if message.tags == 'error' %}text-danger border-danger border-opacity-25 bg-danger bg-opacity-10{% endif %}">
           {% if message.tags == 'error' %}
             <i class="bi bi-exclamation-triangle me-2"></i>
           {% else %}
-            <i class="bi bi-info-circle me-2"></i>
+            <i class="bi bi-info-circle me-2 text-orange"></i>
           {% endif %}
           {{ message }}
         </div>
@@ -39,7 +39,7 @@
   <div class="row g-4">
 
     <div class="col-12 col-xl-5">
-      <div class="glass p-4 h-100">
+      <div class="glass p-4 h-100 rounded-4">
         <h2 class="h5 fw-semibold mb-3">Crear bot</h2>
 
         <form method="post" class="d-flex flex-column gap-3">
@@ -55,7 +55,7 @@
           {% endfor %}
 
           {% if form.errors %}
-            <div class="glass p-3 text-danger">
+            <div class="glass p-3 text-danger rounded-4 border-danger border-opacity-25 bg-danger bg-opacity-10">
               <div class="fw-semibold mb-2">
                 <i class="bi bi-exclamation-octagon"></i> Revisa los campos
               </div>
@@ -67,7 +67,7 @@
             </div>
           {% endif %}
 
-          <button type="submit" class="btn btn-red">
+          <button type="submit" class="btn btn-login rounded-pill mt-2">
             <i class="bi bi-check-circle"></i> Crear bot
           </button>
         </form>
@@ -75,42 +75,42 @@
     </div>
 
     <div class="col-12 col-xl-7">
-      <div class="glass p-4 h-100">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h2 class="h5 fw-semibold">Bots</h2>
-          <span class="text-secondary small">{{ bots|length }} registrados</span>
+      <div class="glass p-4 h-100 rounded-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h2 class="h5 fw-semibold mb-0">Bots registrados</h2>
+          <span class="text-secondary small">Total: {{ bots|length }}</span>
         </div>
 
         <div class="d-flex flex-column gap-3">
           {% for bot in bots %}
-            <div class="glass p-3">
+            <div class="glass p-3 rounded-4">
               <div class="fw-semibold">
-                <i class="bi bi-robot"></i> {{ bot.name }}
+                <i class="bi bi-robot text-orange"></i> {{ bot.name }}
               </div>
 
-              <div class="text-secondary small">
+              <div class="text-secondary small mt-1">
                 {{ bot.description|truncatechars:120 }}
               </div>
 
               <div class="row g-2 mt-2 small text-secondary">
                 <div class="col-12 col-md-6">
-                  <i class="bi bi-hash"></i> bot_external_id: {{ bot.bot_external_id }}
+                  <i class="bi bi-hash"></i> External ID: {{ bot.bot_external_id }}
                 </div>
                 <div class="col-12 col-md-6">
-                  <i class="bi bi-telephone"></i> business_phone_number_id: {{ bot.external_phone_number_id|default:"-" }}
+                  <i class="bi bi-telephone"></i> Phone ID: {{ bot.external_phone_number_id|default:"-" }}
                 </div>
                 <div class="col-12 col-md-6">
-                  <i class="bi bi-diagram-3"></i> provider: {{ bot.provider }}
+                  <i class="bi bi-diagram-3"></i> Provider: {{ bot.provider }}
                 </div>
                 <div class="col-12 col-md-6">
-                  <i class="bi bi-chat-dots"></i> channel: {{ bot.channel_type }}
+                  <i class="bi bi-chat-dots"></i> Channel: {{ bot.channel_type }}
                 </div>
               </div>
             </div>
           {% empty %}
-            <div class="glass p-4 text-center">
-              <div class="h5 fw-semibold mb-2">No hay bots</div>
-              <div class="text-secondary">
+            <div class="glass p-4 text-center rounded-4">
+              <div class="h5 fw-semibold mb-2 text-dark">No hay bots</div>
+              <div class="text-secondary small">
                 Crea el primer bot para que los webhooks de n8n puedan resolverlo.
               </div>
             </div>
@@ -120,5 +120,4 @@
     </div>
 
   </div>
-</section>
 {% endblock %}

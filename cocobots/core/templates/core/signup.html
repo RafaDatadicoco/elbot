@@ -1,173 +1,149 @@
-{% extends 'core/base.html' %}
 {% load static %}
+<!doctype html>
+<html lang="es-co">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crear cuenta | Datadicoco</title>
 
-{% block title %}Crear cuenta{% endblock %}
+  <link rel="icon" href="{% static 'img/favicon.ico' %}" type="image/x-icon">
 
-{% block body_class %}page-auth{% endblock %}
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-{% block content %}
+  <!-- Liquid glass style -->
+  <link rel="stylesheet" href="{% static 'css/liquid.css' %}">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body class="login-body">
 
+<div class="login-page-container">
+    <div class="login-left">
+        <div class="login-content signup-content">
+            <div class="login-logo">
+                <img src="{% static 'img/logo.png' %}" alt="Datadicoco Logo" class="login-logo-img">
+            </div>
+            
+            <h1 class="login-title">Crear cuenta</h1>
+            <p class="login-subtitle">Crea tu cuenta para empezar a usar Datadicoco.</p>
 
-<div id="auth-section" class="flex flex-col md:flex-row min-h-screen w-full">
-  <div
-    class="w-full md:w-1/2 lg:w-5/12 xl:w-1/3 flex flex-col justify-center px-8 md:px-12 lg:px-16 py-8 bg-white z-10 mx-auto md:mx-0 overflow-y-auto">
-    <div
-      class="mb-6 text-center md:text-left flex items-center justify-center md:justify-start gap-2 relative mt-4 md:mt-0">
-      <img src="{% static 'img/logo.png' %}" alt="Datadicoco" class="h-10 object-contain"
-        onerror="this.src='https://cdn-icons-png.flaticon.com/512/10412/10412629.png'">
-      <div>
-        <h2 class="text-2xl font-bold text-gray-800 leading-none tracking-tight flex items-start text-brand-orange">
-          Datadicoco
-          <span class="text-[9px] text-gray-400 font-normal ml-0.5 mt-0.5">™</span>
-        </h2>
-        <p class="text-[0.6rem] text-[#ea4335] uppercase tracking-widest mt-1 opacity-80 tracking-brand-wide">Google Ads & Social Media Experts</p>
-      </div>
+            <form method="post" action="." class="login-form">
+                {% csrf_token %}
+
+                <!-- Nombre -->
+                <div class="mb-3">
+                    <label class="form-label">Nombre</label>
+                    {{ form.nombre }}
+                </div>
+                
+                <!-- Email -->
+                <div class="mb-3">
+                    <label class="form-label">Correo electrónico</label>
+                    {{ form.email }}
+                </div>
+
+                <!-- Passwords -->
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-6 position-relative">
+                        <label class="form-label">Contraseña</label>
+                        <div class="password-wrapper">
+                            {{ form.password1 }}
+                            <button type="button" class="password-toggle-btn toggle-pwd" aria-label="Mostrar contraseña">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 position-relative">
+                        <label class="form-label">Confirmar contraseña</label>
+                        <div class="password-wrapper">
+                            {{ form.password2 }}
+                            <button type="button" class="password-toggle-btn toggle-pwd" aria-label="Mostrar contraseña">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Terms -->
+                <div class="mb-4">
+                    <div class="form-check login-checkbox d-flex align-items-center gap-2">
+                        {{ form.accept_terms }}
+                        <label class="form-check-label mb-0" for="{{ form.accept_terms.id_for_label }}">
+                            {{ form.accept_terms.label }}
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Errors -->
+                {% if form.errors or form.non_field_errors %}
+                <div class="login-error-box">
+                  <div class="login-error-title">Revisa estos campos:</div>
+                  {% for field in form %}
+                    {% for error in field.errors %}
+                    <div class="login-error-text"><strong>{{ field.label }}:</strong> {{ error }}</div>
+                    {% endfor %}
+                  {% endfor %}
+                  {% for error in form.non_field_errors %}
+                    <div class="login-error-text">{{ error }}</div>
+                  {% endfor %}
+                </div>
+                {% endif %}
+                
+                {% if message %}
+                <p class="text-center text-secondary mt-3 mb-3">{{ message }}</p>
+                {% endif %}
+
+                <!-- Submit -->
+                <div class="d-grid mt-4">
+                    <button type="submit" class="btn-login">
+                        Crear cuenta
+                    </button>
+                </div>
+
+                <div class="mt-4 text-center">
+                    <span class="login-signup-text mb-0">¿Ya tienes cuenta? <a href="{% url 'core:login' %}" class="login-signup-link">Inicia sesión</a></span>
+                </div>
+            </form>
+        </div>
     </div>
-    <div class="mb-6 text-center md:text-left">
-      <h1 class="text-[1.7rem] md:text-[1.8rem] font-extrabold text-gray-900 mb-1 tracking-tight">Únete a CocoBot</h1>
-      <p class="text-[0.95rem] text-gray-700 font-semibold mt-1">Crea tu cuenta para empezar</p>
+    <div class="login-right">
+        <!-- Background covered via CSS -->
     </div>
-    <form method="post" action="." class="space-y-[1.1rem]">
-      {% csrf_token %}
-      <div class="space-y-1">
-        <label class="block text-[0.82rem] font-bold text-gray-800">Nombre completo</label>
-        <div>
-          {{ form.nombre }}
-        </div>
-      </div>
-      <div class="space-y-1">
-        <label class="block text-[0.82rem] font-bold text-gray-800">Correo Electrónico</label>
-        <div>
-          {{ form.email }}
-        </div>
-      </div>
-      <div class="flex flex-col sm:flex-row gap-4">
-        <div class="space-y-1 w-full sm:w-1/2">
-          <label class="block text-[0.82rem] font-bold text-gray-800">Contraseña</label>
-          <div class="password-wrapper">
-            {{ form.password1 }}
-            <span class="toggle-password" onclick="togglePasswordVisibility('id_password1', 'eye-icon-1')">
-              <i class="bi bi-eye-fill text-lg hover:text-gray-900" id="eye-icon-1"></i>
-            </span>
-          </div>
-        </div>
-
-        <div class="space-y-1 w-full sm:w-1/2">
-          <label class="block text-[0.82rem] font-bold text-gray-800">Confirmar</label>
-          <div class="password-wrapper">
-            {{ form.password2 }}
-            <span class="toggle-password" onclick="togglePasswordVisibility('id_password2', 'eye-icon-2')">
-              <i class="bi bi-eye-fill text-lg hover:text-gray-900" id="eye-icon-2"></i>
-            </span>
-          </div>
-        </div>
-      </div>
-      <div class="flex items-start gap-2 mt-2 text-[0.82rem]">
-        <div class="pt-[1px]">
-          {{ form.accept_terms }}
-        </div>
-        <label for="{{ form.accept_terms.id_for_label }}" class="text-gray-700 font-medium leading-tight">
-          Acepto los <a href="#"
-            class="text-orange-600 hover:text-orange-700 font-bold underline underline-offset-2">Términos del
-            Servicio</a> y la Política de Privacidad
-        </label>
-      </div>
-      {% if form.errors or form.non_field_errors %}
-      <div class="bg-red-50 border-l-[3px] border-red-500 p-3 mt-3 shadow-sm rounded-r-md">
-        <p class="text-xs text-red-700 font-bold mb-1">Revisa estos campos:</p>
-        {% for field in form %}
-        {% for error in field.errors %}
-        <p class="text-[11px] text-red-600"><strong>{{ field.label }}:</strong> {{ error }}</p>
-        {% endfor %}
-        {% endfor %}
-        {% for error in form.non_field_errors %}
-        <p class="text-[11px] text-red-600">{{ error }}</p>
-        {% endfor %}
-      </div>
-      {% endif %}
-      <button type="submit"
-        class="w-full btn-orange font-bold text-[0.95rem] py-[0.8rem] rounded-md shadow-sm hover:shadow-md transition duration-300 ease-in-out transform hover:-translate-y-[1px] mt-2">
-        Crear cuenta
-      </button>
-      {% if message %}
-      <p class="text-center text-[13px] font-medium text-red-500 mt-2">{{ message }}</p>
-      {% endif %}
-    </form>
-
-    <div class="text-center text-[0.85rem] text-gray-800 font-medium mt-6">
-      ¿Ya tienes cuenta?
-      <a href="{% url 'core:login' %}"
-        class="font-bold border-b border-orange-400 hover:text-gray-900 transition ml-1 pb-[1px] text-orange-600">Inicia
-        sesión</a>
-    </div>
-    <div class="mt-6">
-      <div class="relative">
-        <div class="absolute inset-0 flex items-center">
-          <div class="w-full border-t border-gray-200"></div>
-        </div>
-        <div class="relative flex justify-center text-sm">
-          <span class="px-5 bg-white text-gray-700 font-bold tracking-tight text-[0.8rem]">Registrarse con</span>
-        </div>
-      </div>
-
-      <div class="flex justify-center items-center gap-[2rem] mt-[1rem]">
-        <a href="#"
-          class="text-[#1877F2] hover:opacity-80 transition-all transform hover:scale-110 flex items-center justify-center rounded-full hover:bg-blue-50 py-1 px-2">
-          <i class="bi bi-facebook text-[1.4rem]"></i>
-        </a>
-        <a href="#"
-          class="text-[#E4405F] hover:opacity-80 transition-all transform hover:scale-110 flex items-center justify-center rounded-full hover:bg-pink-50 py-1 px-2">
-          <i class="bi bi-instagram text-[1.4rem]"></i>
-        </a>
-        <a href="#"
-          class="text-[#1DA1F2] hover:opacity-80 transition-all transform hover:scale-110 flex items-center justify-center rounded-full hover:bg-blue-50 py-1 px-2">
-          <i class="bi bi-twitter text-[1.4rem]"></i>
-        </a>
-        <a href="#"
-          class="text-[#DB4437] hover:opacity-80 transition-all transform hover:scale-110 flex items-center justify-center rounded-full hover:bg-red-50 py-1 px-2">
-          <i class="bi bi-google text-[1.4rem]"></i>
-        </a>
-      </div>
-    </div>
-
-  </div>
-  <div class="hidden md:block md:w-1/2 lg:w-7/12 xl:w-2/3 bg-showcase filter brightness-[1.02] contrast-[1.02]">
-  </div>
 </div>
 
+<!-- 
+  Script mínimo y justificado para mejorar la UX permitiendo 
+  al usuario ver la contraseña que está escribiendo en múltiples campos.
+-->
 <script>
-  /* 
-   * [Script Autorizado - Requerido]
-   * Función para previsualizar contraseña (toggle ojo)
-   */
-  function togglePasswordVisibility(iconElement) {
-    const wrapper = iconElement.closest('.password-wrapper');
-    const inputElement = wrapper.querySelector('input');
-    const eyeIcon = iconElement.querySelector('i');
-    
-    if (inputElement && inputElement.type === 'password') {
-      inputElement.type = 'text';
-      eyeIcon.classList.remove('bi-eye-fill');
-      eyeIcon.classList.add('bi-eye-slash-fill');
-    } else if (inputElement) {
-      inputElement.type = 'password';
-      eyeIcon.classList.remove('bi-eye-slash-fill');
-      eyeIcon.classList.add('bi-eye-fill');
-    }
-  }
-
-  /* 
-   * [Script Autorizado - Requerido]
-   * Ajuste dinámico de los IDs de los campos de contraseña 
-   * (password1 y password2) para ser procesados correctamente 
-   * por el UserCreationForm nativo del backend (Django).
-   */
-  document.addEventListener("DOMContentLoaded", function () {
-    const pwdFields = document.querySelectorAll('.password-wrapper input');
-    if (pwdFields.length >= 2) {
-      pwdFields[0].id = 'id_password1';
-      pwdFields[1].id = 'id_password2';
-    }
-  });
+    document.addEventListener('DOMContentLoaded', function() {
+        const toggleButtons = document.querySelectorAll('.toggle-pwd');
+        
+        toggleButtons.forEach(function(btn) {
+            btn.addEventListener('click', function(e) {
+                // El input de password está justo antes del botón en el DOM
+                // pero por seguridad buscamos en el contenedor wrapper
+                const wrapper = this.closest('.password-wrapper');
+                const passwordInput = wrapper.querySelector('input');
+                const toggleIcon = this.querySelector('i');
+                
+                if (passwordInput && toggleIcon) {
+                    const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                    passwordInput.setAttribute('type', type);
+                    
+                    if (type === 'password') {
+                        toggleIcon.classList.remove('bi-eye-slash');
+                        toggleIcon.classList.add('bi-eye');
+                    } else {
+                        toggleIcon.classList.remove('bi-eye');
+                        toggleIcon.classList.add('bi-eye-slash');
+                    }
+                }
+            });
+        });
+    });
 </script>
-{% endblock %}
+
+</body>
+</html>

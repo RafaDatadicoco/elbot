@@ -1,286 +1,239 @@
 {% extends 'core/base.html' %}
 {% load static %}
 
-{% block title %}Cocobots by Datadicoco{% endblock %}
-
-{% block body_class %}page-index{% endblock %}
+{% block title %}Cocobots | Inicio{% endblock %}
 
 {% block navbar_buttons %}
-<a class="text-gray-600 hover:text-orange-500 font-semibold text-sm transition mx-3"
-  href="{% url 'core:login' %}">Iniciar Sesión</a>
-<a class="bg-gradient-to-r from-orange-400 to-orange-500 hover:from-orange-500 hover:to-orange-600 text-white font-bold py-2 px-5 rounded-full shadow-md hover:shadow-lg transition text-sm"
-  href="{% url 'core:signup' %}">Registrarse</a>
+<a class="btn btn-glass px-3 py-2 fs-sm-2" href="{% url 'core:login' %}">Iniciar Sesión</a>
+<a class="btn-login px-3 py-2 text-white text-decoration-none fs-sm-2" href="{% url 'core:signup' %}">Registrarse</a>
 {% endblock %}
 
 {% block content %}
-
-<section class="relative pt-20 pb-32 overflow-hidden bg-gradient-to-b from-blue-50/50 to-white">
-  <div class="container mx-auto px-4 max-w-7xl">
-    <div class="flex flex-col lg:flex-row items-center gap-12 lg:gap-8">
-      <div class="w-full lg:w-1/2 text-center lg:text-left z-10">
-        <div
-          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-100/50 text-orange-600 text-sm font-bold mb-6 border border-orange-200">
-          <i class="bi bi-stars"></i> IA Generativa Avanzada
+<div class="index-wrapper">
+  <!-- HERO -->
+  <section class="py-5 mt-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="hero-badge mb-3">
+          <span class="badge-icon">El Asistente IA Avanzado</span>
         </div>
-        <h1 class="text-4xl lg:text-5xl xl:text-6xl font-extrabold text-[#1e293b] leading-tight mb-6">
-          Respuestas <span
-            class="text-transparent bg-clip-text bg-gradient-to-r from-[#fb923c] to-[#ff7a55]">inteligentes</span><br>
-          para clientes exigentes.
+        <h1 class="display-5 fw-bold mb-3 hero-title">
+          Respuestas <span class="text-orange">inteligentes</span><br>para clientes exigentes.
         </h1>
-        <p class="text-lg text-gray-500 mb-8 max-w-2xl mx-auto lg:mx-0 font-medium leading-relaxed">
-          Centraliza tus conversaciones, capta leads automáticamente y brinda soporte 24/7.
-          Cocobots conecta tu negocio con inteligencias artificiales especializadas que atienden como tú lo harías.
+        <p class="text-secondary mb-4 hero-subtitle">
+          Centraliza tus conversaciones, capta leads automáticamente y brinda soporte 24/7. Construye tu negocio con
+          inteligencia artificial, experiencias que atienden como tú lo harías.
         </p>
-        <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+        <div class="d-flex flex-column flex-sm-row gap-3 mb-4">
           <a href="{% url 'core:signup' %}"
-            class="bg-gradient-to-r from-[#fb923c] to-[#ff7a55] hover:opacity-90 text-white font-bold py-3.5 px-8 rounded-full shadow-lg hover:shadow-orange-300/50 transition transform hover:-translate-y-1 text-center">
-            Probar Cocobots Gratis
-          </a>
-          <a href="#demo"
-            class="bg-white border-2 border-gray-200 hover:border-gray-300 text-gray-700 font-bold py-3.5 px-8 rounded-full shadow-sm transition text-center flex items-center justify-center gap-2">
-            <i class="bi bi-play-circle text-xl"></i> Ver Demo
-          </a>
+            class="btn-login text-center text-white text-decoration-none py-2 px-4 d-inline-block fw-semibold">Probar
+            Cocobots Gratis</a>
+          <a href="#contact" class="btn btn-glass px-4 py-2 fw-semibold text-center">Ver Demo</a>
         </div>
-        <div class="mt-8 flex items-center justify-center lg:justify-start gap-4 text-sm font-bold text-gray-400">
-          <span class="flex items-center gap-1"><i class="bi bi-check-circle-fill text-green-500"></i> Fácil
-            Integración</span>
-          <span class="flex items-center gap-1"><i class="bi bi-check-circle-fill text-green-500"></i> Soporte
-            Humano</span>
+        <div class="d-flex flex-wrap gap-3 hero-tags text-secondary small fw-semibold">
+          <div class="hero-tag"><i class="bi bi-check-circle-fill text-success me-1"></i> Multi-Idioma IA</div>
+          <div class="hero-tag"><i class="bi bi-check-circle-fill text-success me-1"></i> Capacitado a la medida</div>
         </div>
       </div>
-      <div class="w-full lg:w-1/2 relative z-10">
-        <div
-          class="relative bg-white rounded-2xl shadow-2xl border border-gray-100 p-2 transform md:rotate-2 hover:rotate-0 transition duration-500 max-w-lg mx-auto">
+      <div class="col-lg-6">
+        <div class="hero-chat-wrapper glass p-4">
+          <div class="hero-chat-header mb-3 pb-3 border-bottom d-flex align-items-center">
+            <div
+              class="hero-chat-avatar me-3 bg-orange text-white rounded-circle d-flex align-items-center justify-content-center fw-bold icon-35 fs-sm-3">
+              CB</div>
+            <div>
+              <div class="fw-bold fs-6 line-height-1">Asistente Cocobot</div>
+              <small class="text-success fw-semibold fs-sm-5">En línea</small>
+            </div>
+          </div>
+          <div class="chat-messages d-flex flex-column gap-3 fs-6 fs-sm-2">
+            <div class="msg shadow-sm">¡Hola! 👋 Bienvenido a nuestro sitio. Soy el asistente virtual, ¿en qué te puedo
+              ayudar para mejorar tus ventas e interacciones?</div>
+            <div class="msg user shadow-sm text-white bg-ink border-0">¡Quiero leads! Quiero automatizar mi atención en
+              WhatsApp y la web.</div>
+            <div class="msg shadow-sm">¡Perfecto! 🚀 Creamos un chatbot inteligente que captura información clave de tus
+              prospectos y atiende consultas 24/7. ¿Te gustaría ver cómo funciona?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Integrations row -->
+    <div class="text-center mt-5 pt-4 pb-4">
+      <p class="text-secondary small fw-bold tracking-wider mb-4 fs-sm-5">INTEGRACIONES PARA CRECER, ATRAER, CONVERTIR Y
+        RETENER A TU MEDIDA</p>
+      <div class="d-flex flex-wrap justify-content-center gap-4 gap-md-5 integrations-icons">
+        <div class="d-flex align-items-center fw-semibold text-secondary gap-2 fs-6"><i class="bi bi-whatsapp fs-5"></i>
+          WhatsApp</div>
+        <div class="d-flex align-items-center fw-semibold text-secondary gap-2 fs-6"><i
+            class="bi bi-instagram fs-5"></i> Instagram</div>
+        <div class="d-flex align-items-center fw-semibold text-secondary gap-2 fs-6"><i class="bi bi-telegram fs-5"></i>
+          Telegram</div>
+        <div class="d-flex align-items-center fw-semibold text-secondary gap-2 fs-6"><i class="bi bi-globe fs-5"></i>
+          Sitios Web</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="py-5 text-center features-section mt-4 border-top pt-5">
+    <h2 class="h1 fw-bold mb-3">Todo el control en un panel visual</h2>
+    <p class="text-secondary mx-auto max-w-600 mb-5">
+      Cocobots te ofrece un dashboard profesional, permitiéndote no solo crear bots sino auditar cada conversación de
+      forma avanzada en tiempo real.
+    </p>
+
+    <div class="row align-items-center mt-4 text-start">
+      <div class="col-lg-4 d-flex flex-column gap-3">
+        <div class="feature-card glass p-4">
           <div
-            class="bg-gradient-to-r from-orange-500 to-orange-400 rounded-t-xl p-4 flex items-center justify-between text-white">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center font-bold shadow-sm">CB
+            class="feature-icon bg-orange-light text-orange mb-3 rounded-circle d-flex align-items-center justify-content-center icon-35">
+            <i class="bi bi-bullseye"></i>
+          </div>
+          <h6 class="fw-bold fs-6 mb-2">Entrenamiento Preciso</h6>
+          <p class="text-secondary small mb-0">Sube tus archivos o URL de la web. El bot aprende toda la información
+            para dar respuestas exactas sobre tu negocio.</p>
+        </div>
+        <div class="feature-card glass p-4">
+          <div
+            class="feature-icon bg-blue-light text-primary mb-3 rounded-circle d-flex align-items-center justify-content-center icon-35">
+            <i class="bi bi-person-fill-up"></i>
+          </div>
+          <h6 class="fw-bold fs-6 mb-2">Transferencia a Humanos</h6>
+          <p class="text-secondary small mb-0">El bot no puede resolver todo. Configura un evento para derivar a un
+            asesor o persona de tu equipo de ventas o soporte.</p>
+        </div>
+        <div class="feature-card glass p-4">
+          <div
+            class="feature-icon bg-purple-light text-purple mb-3 rounded-circle d-flex align-items-center justify-content-center icon-35">
+            <i class="bi bi-bar-chart-fill"></i>
+          </div>
+          <h6 class="fw-bold fs-6 mb-2">Analíticas Avanzadas</h6>
+          <p class="text-secondary small mb-0">Visualiza el volumen de conversaciones, tasas de resolución, y tiempos de
+            respuesta, todo desde tu panel de administrador.</p>
+        </div>
+      </div>
+      <div class="col-lg-8">
+        <div class="mockup-stack position-relative h-100 mt-5 mt-lg-0 px-2 px-lg-4">
+          <img src="{% static 'img/dashboard_mockup.png' %}" alt="Dashboard Mockup"
+            class="img-fluid rounded shadow-lg dashboard-img">
+          <img src="{% static 'img/login_mockup.png' %}" alt="Login Mockup"
+            class="img-fluid rounded shadow-lg login-img position-absolute">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="py-5 mt-4 mb-5">
+    <div class="glass p-4 p-md-5 position-relative overflow-hidden contact-wrapper">
+      <div class="row align-items-center position-relative z-1">
+        <div class="col-lg-6 mb-4 mb-lg-0 pr-lg-4">
+          <h2 class="h1 fw-bold mb-3">Configura tu asistente hoy mismo.</h2>
+          <p class="text-secondary mb-4">Contáctanos. Cuéntanos qué procesos quieres automatizar y nuestros
+            especialistas de cocobots se conectarán con tus servicios actuales de inmediato.</p>
+          <div class="d-flex align-items-center gap-3 mb-3 p-3 glass rounded">
+            <div
+              class="contact-icon text-orange bg-orange-light rounded-circle d-flex align-items-center justify-content-center icon-35">
+              <i class="bi bi-headset"></i>
+            </div>
+            <div class="fw-bold fs-sm-1">Asesoría Gratuita Inmediata</div>
+          </div>
+          <div class="d-flex align-items-center gap-3 p-3 glass rounded">
+            <div
+              class="contact-icon text-orange bg-orange-light rounded-circle d-flex align-items-center justify-content-center icon-35">
+              <i class="bi bi-tools"></i>
+            </div>
+            <div class="fw-bold fs-sm-1">Setup configurado por tu equipo</div>
+          </div>
+        </div>
+        <div class="col-lg-6 pl-lg-4">
+          <div class="bg-white p-4 rounded shadow border">
+            <h5 class="text-center fw-bold mb-4">Solicítanos una Demo</h5>
+            <form onsubmit="sendMail(event)">
+              <div class="mb-3">
+                <input class="form-control bg-light border-0 py-2 fs-sm-1" id="name" type="text"
+                  placeholder="Tu nombre y apellido" required>
               </div>
-              <div>
-                <div class="font-bold text-sm">Asistente Cocobot</div>
-                <div class="text-xs text-white/90 flex items-center gap-1"><span
-                    class="w-2 h-2 rounded-full bg-green-300 shadow"></span> En línea</div>
+              <div class="mb-3">
+                <input class="form-control bg-light border-0 py-2 fs-sm-1" id="email" type="email"
+                  placeholder="Correo Electrónico" required>
               </div>
-            </div>
-            <i class="bi bi-three-dots-vertical"></i>
-          </div>
-          <div class="bg-gray-50 h-80 p-4 overflow-hidden rounded-b-xl flex flex-col gap-3 text-sm">
-            <div
-              class="self-start bg-white border border-gray-100 shadow-sm p-3 rounded-2xl rounded-tl-sm max-w-[85%] text-gray-700 animate-pulse">
-              ¡Hola! 👋 Bienvenido a nuestro sitio. Soy el asistente virtual, ¿en qué te puedo ayudar para mejorar tus
-              ventas de inmediato?
-            </div>
-            <div class="self-end bg-blue-100 text-blue-900 p-3 rounded-2xl rounded-tr-sm max-w-[85%]">
-              Quiero automatizar mi atención en WhatsApp y la web.
-            </div>
-            <div
-              class="self-start bg-white border border-gray-100 shadow-sm p-3 rounded-2xl rounded-tl-sm max-w-[85%] text-gray-700">
-              ¡Perfecto! 🚀 Puedo conectarme a tus plataformas en minutos. Redirigiré tus consultas técnicas al área
-              correcta y gestionaré las ventas 24/7. ¿Te gustaría ver un caso de uso?
-            </div>
-          </div>
-          <div
-            class="absolute -left-6 top-1/2 bg-white p-3 rounded-xl shadow-lg border border-gray-100 flex items-center gap-3 animate-bounce animate-duration-3s">
-            <div class="bg-green-100 text-green-600 w-8 h-8 rounded-full flex items-center justify-center">
-              <i class="bi bi-currency-dollar"></i>
-            </div>
-            <div class="text-sm font-bold text-gray-800">
-              ¡Nuevo Lead!
-              <div class="text-xs text-gray-400 font-medium">Hace justo ahora</div>
-            </div>
+              <div class="mb-4">
+                <textarea class="form-control bg-light border-0 py-2 fs-sm-1" id="message" rows="3"
+                  placeholder="¿Qué procesos deseas automatizar con Cocobots?" required></textarea>
+              </div>
+              <div class="d-grid">
+                <button class="btn-login py-2 fw-semibold fs-sm-1" type="submit">Enviar Solicitud</button>
+              </div>
+            </form>
           </div>
         </div>
-      </div>
-
-    </div>
-  </div>
-</section>
-<section class="py-10 border-y border-gray-100 bg-white">
-  <div class="container mx-auto px-4 text-center">
-    <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-6">Omnicanalidad Garantizada: Conectamos
-      donde tus clientes están</p>
-    <div class="flex flex-wrap justify-center items-center gap-8 md:gap-16 opacity-60">
-      <div
-        class="flex items-center gap-2 font-bold text-xl text-gray-600 hover:text-green-500 transition cursor-pointer">
-        <i class="bi bi-whatsapp text-3xl"></i> WhatsApp
-      </div>
-      <div
-        class="flex items-center gap-2 font-bold text-xl text-gray-600 hover:text-[#E1306C] transition cursor-pointer">
-        <i class="bi bi-instagram text-3xl"></i> Instagram
-      </div>
-      <div
-        class="flex items-center gap-2 font-bold text-xl text-gray-600 hover:text-blue-500 transition cursor-pointer">
-        <i class="bi bi-telegram text-3xl"></i> Telegram
-      </div>
-      <div
-        class="flex items-center gap-2 font-bold text-xl text-gray-600 hover:text-gray-900 transition cursor-pointer">
-        <i class="bi bi-browser-chrome text-3xl"></i> Sitios Web
       </div>
     </div>
-  </div>
-</section>
-<section class="py-24 bg-gray-50" id="benefits">
-  <div class="container mx-auto px-4 max-w-7xl">
+  </section>
 
-    <div class="text-center mb-16">
-      <h2 class="text-3xl lg:text-4xl font-extrabold text-gray-800 mb-4">Todo el control en un panel visual</h2>
-      <p class="text-gray-500 max-w-2xl mx-auto font-medium">Cocobots te ofrece un dashboard profesional, permitiéndote
-        no solo crear bots, sino auditar, analizar e interferir en las conversaciones cuando sea necesario.</p>
-    </div>
-
-    <div class="flex flex-col lg:flex-row gap-12 items-center">
-      <div class="w-full lg:w-1/3 flex flex-col gap-8">
-
-        <div
-          class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:border-orange-300 transition-colors group">
-          <div
-            class="w-12 h-12 rounded-xl bg-orange-100 text-orange-500 flex items-center justify-center text-xl font-bold mb-4 group-hover:scale-110 transition">
-            <i class="bi bi-robot"></i>
-          </div>
-          <h3 class="text-xl font-bold text-gray-800 mb-2">Entrenamiento Preciso</h3>
-          <p class="text-gray-500 text-sm leading-relaxed">Sube PDFs, FAQs o el enlace de tu web. Nuestra IA aprenderá
-            de tu documentación y adoptará el tono, la misión y los valores de tu empresa.</p>
-        </div>
-
-        <div
-          class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:border-orange-300 transition-colors group">
-          <div
-            class="w-12 h-12 rounded-xl bg-blue-100 text-blue-500 flex items-center justify-center text-xl font-bold mb-4 group-hover:scale-110 transition">
-            <i class="bi bi-chat-dots"></i>
-          </div>
-          <h3 class="text-xl font-bold text-gray-800 mb-2">Transferencia a Humanos</h3>
-          <p class="text-gray-500 text-sm leading-relaxed">La IA sabe cuándo no tiene la respuesta o cuándo el cliente
-            pide hablar con una persona. Recibirás una alerta para tomar el control en el momento exacto.</p>
-        </div>
-
-        <div
-          class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:border-orange-300 transition-colors group">
-          <div
-            class="w-12 h-12 rounded-xl bg-purple-100 text-purple-500 flex items-center justify-center text-xl font-bold mb-4 group-hover:scale-110 transition">
-            <i class="bi bi-graph-up-arrow"></i>
-          </div>
-          <h3 class="text-xl font-bold text-gray-800 mb-2">Analíticas Avanzadas</h3>
-          <p class="text-gray-500 text-sm leading-relaxed">Conoce el volumen de consultas de hoy, leads generados y
-            tiempo de ahorro, todo con gráficas elegantes desde tu Dashboard administrativo.</p>
-        </div>
-
-      </div>
-      <div class="w-full lg:w-2/3 flex flex-col gap-6">
-        <div
-          class="rounded-2xl overflow-hidden shadow-2xl border border-gray-100 hover:shadow-orange-200/50 transition duration-500 transform hover:-translate-y-1">
-          <div class="bg-gray-100 border-b border-gray-200 p-3 flex items-center gap-2">
-            <div class="w-3 h-3 rounded-full bg-red-400"></div>
-            <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
-            <div class="w-3 h-3 rounded-full bg-green-400"></div>
-            <div
-              class="ml-4 bg-white px-4 py-1 text-xs text-gray-400 rounded-md font-mono flex-grow text-center max-w-sm mx-auto shadow-sm">
-              dashboard.datadicoco.com
-            </div>
-          </div>
-          <img src="{% static 'img/dashboard_mockup.png' %}" alt="Dashboard Mockup" class="w-full h-auto object-cover">
-        </div>
-        <div
-          class="rounded-2xl overflow-hidden shadow-2xl border border-gray-100 hover:shadow-orange-200/50 transition duration-500 transform hover:-translate-y-1 w-3/4 self-end -mt-16 relative z-10">
-          <div class="bg-gray-100 border-b border-gray-200 p-2 flex items-center gap-2">
-            <div class="w-2.5 h-2.5 rounded-full bg-red-400"></div>
-            <div class="w-2.5 h-2.5 rounded-full bg-yellow-400"></div>
-            <div class="w-2.5 h-2.5 rounded-full bg-green-400"></div>
-            <div
-              class="ml-3 bg-white px-3 py-0.5 text-[0.65rem] text-gray-400 rounded font-mono flex-grow text-center max-w-[200px] mx-auto shadow-sm">
-              login.datadicoco.com
-            </div>
-          </div>
-          <img src="{% static 'img/login_mockup.png' %}" alt="Login Mockup" class="w-full h-auto object-cover">
+  <!-- NEW FOOTER FOR INDEX -->
+  <footer class="py-5 border-top mt-4 custom-index-footer">
+    <div class="row gy-4">
+      <div class="col-lg-5">
+        <a class="text-dark fw-bold d-flex align-items-center gap-2 mb-3 text-decoration-none fs-6"
+          href="{% url 'core:index' %}">
+          <img src="{% static 'img/logo.png' %}" alt="Cocobots" width="25" height="25">
+          Datadicoco
+        </a>
+        <p class="text-secondary small pe-lg-5 mb-4">Plataforma integral para crear, gestionar y auditar chatbots con
+          inteligencia artificial en minutos. Mejora tu soporte y aumenta ventas 24/7.</p>
+        <div class="d-flex gap-3">
+          <a href="#" class="text-secondary custom-hover-orange"><i class="bi bi-instagram fs-6"></i></a>
+          <a href="#" class="text-secondary custom-hover-orange"><i class="bi bi-facebook fs-6"></i></a>
+          <a href="#" class="text-secondary custom-hover-orange"><i class="bi bi-twitter-x fs-6"></i></a>
         </div>
       </div>
-
-    </div>
-  </div>
-</section>
-<section id="demo" class="py-24 bg-gray-50 relative overflow-hidden">
-  <div class="absolute -right-20 -top-20 text-orange-200 opacity-20 rotate-minus-15">
-    <i class="bi bi-chat-quote-fill text-size-30rem"></i>
-  </div>
-
-  <div class="container mx-auto px-4 max-w-5xl relative z-10 w-full mb-8">
-    <div class="bg-white rounded-3xl p-8 lg:p-12 shadow-xl border border-gray-100">
-
-      <div class="flex flex-col md:flex-row gap-12 items-center">
-        <div class="w-full md:w-1/2">
-          <h2 class="text-3xl font-extrabold mb-4 text-gray-800 leading-tight">Configura tu asistente hoy mismo.</h2>
-          <p class="text-gray-500 mb-8 font-medium">Contáctanos. Cuéntanos qué procesos quieres automatizar y nuestro
-            equipo armará una solución que se conectará con tus servicios actuales de inmediato.</p>
-
-          <div class="space-y-4">
-            <div class="flex items-center gap-3 text-sm font-bold text-gray-700">
-              <div
-                class="w-10 h-10 rounded-full bg-orange-100 text-orange-500 flex items-center justify-center text-lg"><i
-                  class="bi bi-headset"></i></div>
-              Asesoría Gratuita Inmediata
-            </div>
-            <div class="flex items-center gap-3 text-sm font-bold text-gray-700">
-              <div
-                class="w-10 h-10 rounded-full bg-orange-100 text-orange-500 flex items-center justify-center text-lg"><i
-                  class="bi bi-magic"></i></div>
-              Setup Configurado por Expertos
-            </div>
-          </div>
-        </div>
-
-        <div class="w-full md:w-1/2">
-          <form onsubmit="sendMail(event)" class="bg-gray-50 p-6 rounded-2xl shadow-inner border border-gray-200">
-            <h3 class="font-bold text-gray-800 text-lg mb-4 text-center">Solicítanos una Demo</h3>
-
-            <div class="mb-4">
-              <input
-                class="w-full bg-white border border-gray-200 text-gray-800 text-sm rounded-lg focus:ring-orange-500 focus:border-orange-500 block p-3 shadow-sm"
-                id="name" type="text" placeholder="Tu Nombre o Empresa" required>
-            </div>
-
-            <div class="mb-4">
-              <input
-                class="w-full bg-white border border-gray-200 text-gray-800 text-sm rounded-lg focus:ring-orange-500 focus:border-orange-500 block p-3 shadow-sm"
-                id="email" type="email" placeholder="Correo Electrónico" required>
-            </div>
-
-            <div class="mb-4">
-              <textarea
-                class="w-full bg-white border border-gray-200 text-gray-800 text-sm rounded-lg focus:ring-orange-500 focus:border-orange-500 block p-3 shadow-sm"
-                id="message" rows="3" placeholder="¿Qué canales deseas automatizar? (Wa, Ig, Web)" required></textarea>
-            </div>
-
-            <button
-              class="w-full text-white bg-orange-500 hover:bg-orange-600 focus:ring-4 focus:ring-orange-300 font-bold rounded-lg text-sm px-5 py-3.5 text-center transition shadow-md hover:shadow-lg"
-              type="submit">
-              Enviar Solicitud
-            </button>
-          </form>
-        </div>
+      <div class="col-6 col-lg-3 offset-lg-1">
+        <h6 class="fw-bold mb-3 fs-sm-3">ENLACES</h6>
+        <ul class="list-unstyled d-flex flex-column gap-2 small">
+          <li><a href="#benefits" class="text-secondary text-decoration-none custom-hover-orange">Beneficios</a></li>
+          <li><a href="#contact" class="text-secondary text-decoration-none custom-hover-orange">Solicitar Demo</a></li>
+          <li><a href="{% url 'core:login' %}" class="text-secondary text-decoration-none custom-hover-orange">Iniciar
+              Sesión</a></li>
+          <li><a href="{% url 'core:signup' %}" class="text-secondary text-decoration-none custom-hover-orange">Crear
+              Cuenta</a></li>
+        </ul>
       </div>
-
+      <div class="col-6 col-lg-3">
+        <h6 class="fw-bold mb-3 fs-sm-3">SOPORTE</h6>
+        <ul class="list-unstyled d-flex flex-column gap-2 small">
+          <li><a href="#" class="text-secondary text-decoration-none custom-hover-orange">Centro de Ayuda</a></li>
+          <li><a href="#contact" class="text-secondary text-decoration-none custom-hover-orange">Contacto Técnico</a>
+          </li>
+          <li><a href="#" class="text-secondary text-decoration-none custom-hover-orange">Términos de Servicio</a></li>
+          <li><a href="#" class="text-secondary text-decoration-none custom-hover-orange">Política de Privacidad</a>
+          </li>
+        </ul>
+      </div>
     </div>
-  </div>
-</section>
+    <div class="text-center text-secondary mt-5 pt-4 border-top fs-sm-4">
+      &copy; 2026 Datadicoco. Todos los derechos reservados. <br> Diseñado con <i
+        class="bi bi-heart-fill text-orange"></i> para tu negocio.
+    </div>
+  </footer>
+</div>
 
 <script>
-  /* 
-   * [Script Autorizado - Funcionalidad]
-   * Genera dinámicamente un enlace mailto prellenado para solicitudes 
-   * de nuevos clientes desde la landing page sin procesar datos en servidor.
-   */
   function sendMail(e) {
     e.preventDefault();
+
     const name = document.getElementById("name").value;
     const email = document.getElementById("email").value;
     const message = document.getElementById("message").value;
 
-    const subject = encodeURIComponent("Quiero implementar Cocobots en mi empresa");
+    const subject = encodeURIComponent("Solicitud de demo Cocobots");
     const body = encodeURIComponent(
-      `Hola equipo de Datadicoco,\n\nSoy ${name} (${email}).\n\nEstoy interesado en automatizar:\n${message}\n\nAguardamos su contacto.`
+      `Nombre: ${name}\nCorreo: ${email}\n\nMensaje:\n${message}`
     );
 
-    window.location.href = `mailto:contacto@datadicoco.com?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:tucorreo@empresa.com?subject=${subject}&body=${body}`;
   }
 </script>
-
 {% endblock %}
