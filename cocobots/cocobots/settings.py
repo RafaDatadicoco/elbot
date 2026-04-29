@@ -134,3 +134,5 @@ TEMPLATES[0]["OPTIONS"]["context_processors"] += [
 ]
 
 N8N_WEBHOOK_SECRET = os.getenv("N8N_WEBHOOK_SECRET", "")
+
+SUPERADMIN_EMAIL = os.environ.get("SUPERADMIN_EMAIL", "")
