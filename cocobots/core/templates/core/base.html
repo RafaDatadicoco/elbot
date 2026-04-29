@@ -54,9 +54,7 @@
                 {% endif %}
 
                 <div class="menu-label mt-4">SISTEMAS</div>
-                <a href="#" class="menu-item">
-                    <i class="bi bi-gear"></i> Configuración
-                </a>
+
                 {% if can_manage_users %}
                 <a href="{% url 'team:user_management' %}"
                     class="menu-item {% if request.resolver_match.url_name == 'user_management' %}active{% endif %}">
