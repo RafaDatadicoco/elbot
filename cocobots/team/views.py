@@ -15,8 +15,7 @@ User = get_user_model()
 
 
 def _ensure_dev(user):
-    superadmin = settings.SUPERADMIN_EMAIL.strip().lower()
-    return user.is_authenticated and bool(superadmin) and user.email.lower() == superadmin
+    return user.is_authenticated and user.role == "DEV"
 
 
 def _ensure_admin_or_dev(user):
