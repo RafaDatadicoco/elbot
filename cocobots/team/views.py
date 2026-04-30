@@ -1,4 +1,3 @@
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
@@ -12,10 +11,14 @@ from core.models import Bot, BotAssignment, ClientAccount, ClientUserMembership
 from .forms import BotManagementForm, UserManagementForm
 
 User = get_user_model()
+ALLOWED_USER_MANAGEMENT_EMAILS = {
+    "frederick@datadicoco.com",
+    "mafe@datadicoco.com",
+}
 
 
 def _ensure_dev(user):
-    return user.is_authenticated and user.role == "DEV"
+    return user.is_authenticated and user.email.lower() in ALLOWED_USER_MANAGEMENT_EMAILS
 
 
 def _ensure_admin_or_dev(user):
