@@ -265,13 +265,30 @@ def webhook_inbound(request):
         updates.extend(["status", "last_activity_at"])
         conversation.save(update_fields=updates)
 
+    external_message_id = payload.get("external_message_id") or ""
+    if external_message_id:
+        existing = Message.objects.filter(
+            conversation__bot=bot,
+            external_message_id=external_message_id,
+        ).first()
+        if existing:
+            return JsonResponse(
+                {
+                    "ok": True,
+                    "conversation_id": existing.conversation_id,
+                    "message_id": existing.id,
+                    "created_conversation": False,
+                },
+                status=200,
+            )
+
     message_data = payload.get("message") or {}
     message = Message.objects.create(
         conversation=conversation,
         sent_by_user=None,
         direction=message_data.get("direction") or "inbound",
         sent_by_type=message_data.get("sent_by_type") or "end_user",
-        external_message_id=payload.get("external_message_id") or "",
+        external_message_id=external_message_id,
         content=message_data.get("content") or "",
         raw_payload=payload.get("raw_payload") or {},
         created_at=timezone.now(),
