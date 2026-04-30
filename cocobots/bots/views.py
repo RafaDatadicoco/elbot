@@ -137,8 +137,8 @@ def _find_or_create_end_user(payload):
         return None
 
     defaults = {
-        "display_name": end_user_data.get("display_name", external_id),
-        "channel_type": payload.get("channel_type", "whatsapp"),
+        "display_name": end_user_data.get("display_name") or external_id,
+        "channel_type": payload.get("channel_type") or "whatsapp",
         "metadata": {
             "provider": payload.get("provider", "n8n"),
             "raw_payload_present": bool(payload.get("raw_payload")),
@@ -265,18 +265,18 @@ def webhook_inbound(request):
         updates.extend(["status", "last_activity_at"])
         conversation.save(update_fields=updates)
 
-    message_data = payload.get("message", {})
+    message_data = payload.get("message") or {}
     message = Message.objects.create(
         conversation=conversation,
         sent_by_user=None,
-        direction=message_data.get("direction", "inbound"),
-        sent_by_type=message_data.get("sent_by_type", "end_user"),
-        external_message_id=payload.get("external_message_id", ""),
-        content=message_data.get("content", ""),
-        raw_payload=payload.get("raw_payload", {}),
+        direction=message_data.get("direction") or "inbound",
+        sent_by_type=message_data.get("sent_by_type") or "end_user",
+        external_message_id=payload.get("external_message_id") or "",
+        content=message_data.get("content") or "",
+        raw_payload=payload.get("raw_payload") or {},
         created_at=timezone.now(),
-        delivery_status=message_data.get("delivery_status", "received"),
-        error_code=message_data.get("error_code", ""),
+        delivery_status=message_data.get("delivery_status") or "received",
+        error_code=message_data.get("error_code") or "",
     )
 
     return JsonResponse(
