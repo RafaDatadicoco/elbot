@@ -1,3 +1,4 @@
+import hmac
 import json
 
 from django.conf import settings
@@ -20,10 +21,6 @@ from core.models import (
 )
 
 
-ALLOWED_USER_MANAGEMENT_EMAILS = {
-    "frederick@datadicoco.com",
-    "mafe@datadicoco.com",
-}
 OPEN_CONVERSATION_STATUSES = {"OPEN", "ABIERTA", "ACTIVE"}
 
 
@@ -80,7 +77,7 @@ def _build_dashboard_context(user):
             "clients": ClientAccount.objects.count() if user.role in {"ADMIN", "DEV"} else 1,
             "messages": Message.objects.filter(conversation__in=accessible_conversations).count(),
         },
-        "can_manage_users": user.email.lower() in ALLOWED_USER_MANAGEMENT_EMAILS,
+        "can_manage_users": user.role == "DEV",
         "can_manage_clients": user.role in {"ADMIN", "DEV"},
     }
 
@@ -99,9 +96,9 @@ def _parse_json_body(request):
 def _validate_webhook_secret(request):
     expected_secret = getattr(settings, "N8N_WEBHOOK_SECRET", "")
     if not expected_secret:
-        return True
+        return False
     received_secret = request.headers.get("X-Cocobots-Webhook-Secret", "")
-    return received_secret == expected_secret
+    return hmac.compare_digest(received_secret, expected_secret)
 
 
 def _resolve_bot(bot_external_id=None, bot_id=None, business_phone_number_id=None):
