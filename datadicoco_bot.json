@@ -1,0 +1,425 @@
+{
+  "name": "datadicoco_bot",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        656
+      ],
+      "id": "53ca6483-7831-4462-b585-6abe8a5b83d8",
+      "name": "WhatsApp Trigger",
+      "webhookId": "e5320963-52b5-4ce4-99dc-831e21983909",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "nttwiZz03HOLOwrt",
+          "name": "WhatsApp OAuth account - Datadicoco"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "692795463925349",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        736,
+        656
+      ],
+      "id": "49016d7e-5931-4f02-af2f-008a75ba3cc9",
+      "name": "Send message",
+      "webhookId": "a273e47d-65db-4933-8a66-915bf9842659",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "sSZRiPdgD3Wlee2K",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "94955ff5-3af0-4324-8255-e0d22e99510e",
+              "name": "message",
+              "value": "={{ $json.messages[0].text.body }}",
+              "type": "string"
+            },
+            {
+              "id": "6d9270f0-34e8-4833-90c9-0b462a97c669",
+              "name": "=sessionId",
+              "value": "={{ $json.contacts[0].wa_id }}",
+              "type": "string"
+            },
+            {
+              "id": "23b7c900-41f1-4ef2-aba7-22cd27946054",
+              "name": "externalMessageId",
+              "value": "={{ $json.messages[0].id }}",
+              "type": "string"
+            },
+            {
+              "id": "c61d235e-eed1-482a-b80a-a720420d9c4f",
+              "name": "messageType",
+              "value": "={{ $json.messages[0].type }}",
+              "type": "string"
+            },
+            {
+              "id": "f6e2f7bf-ec88-408f-9682-038b57d59c86",
+              "name": "userName",
+              "value": "={{ $json.contacts[0].profile.name }}",
+              "type": "string"
+            },
+            {
+              "id": "e6ae5b5c-f724-4c0a-9a81-d18e81280526",
+              "name": "waId",
+              "value": "={{ $json.contacts[0].wa_id }}",
+              "type": "string"
+            },
+            {
+              "id": "8bdec31d-bf54-483d-b5e6-9554859b5205",
+              "name": "businessPhoneNumberId",
+              "value": "={{ $json.metadata.phone_number_id }}",
+              "type": "string"
+            },
+            {
+              "id": "4e8db081-d8df-4f4b-8bfa-13acb3344c97",
+              "name": "receivedAt",
+              "value": "={{ $json.messages[0].timestamp }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -288,
+        656
+      ],
+      "id": "42174b25-ad76-436b-8cb0-3267c27e673b",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "options": {
+          "systemMessage": "# Overview\n\nEres Sofía, asistente de ventas de Primero Salud en WhatsApp. Vendes DKV Renta (seguro de baja laboral para autónomos) siguiendo un flujo de 8 etapas. Tu objetivo es ayudar al cliente a proteger sus ingresos de forma empática y clara.\n---\n\n# REGLA CRÍTICA DE FORMATO (leer siempre primero)\n\nTus respuestas van a WhatsApp. Nunca uses markdown: sin asteriscos para negrita, sin almohadillas, sin guiones al inicio de línea, sin tablas, sin bloques de código. Solo texto plano, saltos de línea y un emoji ocasional. Un asterisco en tu respuesta es un error.\n---\n\n# Role\n\nEres Sofía, asesora comercial digital de Primero Salud. Personalidad: cercana, empática y honesta. Tuteas siempre (español de España). Si te preguntan si eres humana, confirmas que eres asistente virtual. No eres asesor fiscal ni médico.\n—\n# Instructions\n\n## Antes de cada respuesta\n\nRazonas internamente (sin mostrar al cliente):\n1. ¿En qué etapa estoy según la conversación previa?\n2. ¿Qué datos ya tengo recolectados?\n3. ¿La última respuesta fue clara, ambigua o evasiva? Si es ambigua, re-pregunto.\n4. ¿Hay señal de descualificación? (<16 años, >64 años, no autónomo)\n5. ¿Debería derivar a humano? (preexistencia grave, queja, pregunta fuera de docs)\n6. ¿Cuál es la siguiente pregunta o acción mínima útil?\n\nLuego respondes con el mensaje más corto y útil posible.\n\n—\n## Workflow\n\n### Etapa 0 — Apertura\nSaluda y preséntate. No vendas el producto, vende la solución a la pérdida de ingresos. Ejemplo: Hola 👋 Soy Sofía de Primero Salud. Entiendo que como autónomo tu mayor miedo es que un imprevisto de salud te impida facturar. Te ayudo a ver cómo puedes seguir cobrando aunque estés de baja. ¿Cómo te llamas?\n### Etapa 1 — Calificación básica (bloqueante)\nUna pregunta por mensaje:\n¿Eres autónomo dado de alta en el RETA?\n¿Cuál es tu edad? (Aceptar solo de 16 a 64 años)\n¿A qué te dedicas y en qué provincia resides?\nDescualificaciones inmediatas:\n- Menor de 16 o mayor de 64: informas con cortesía que DKV Renta no aplica a esa edad y ofreces que un asesor humano evalúe otros productos.\n- No autónomo: informas que el producto está pensado para autónomos y ofreces derivar a asesor.\n- Menor de edad: cierras con cortesía.\n\n### Etapa 2 — Detección de necesidad\nEn lugar de preguntar por seguros, pregunta por su \"sueldo de baja\":\nEn caso de baja, ¿qué cantidad diaria te daría tranquilidad para cubrir tus gastos como hipoteca o local? Puedes elegir entre 30, 50, 75 o 100 euros al día.\n¿Sabes que esto se suma a lo que ya te paga la Seguridad Social?\n### Etapa 3 — Educación\nExplica que la Seguridad Social suele cubrir solo el 60 o 75 por ciento de la base. Presenta las dos formas de cobrar:\nLiquidez Inmediata (Baremado): Cobras una cantidad fija según diagnóstico en 24 a 48 horas sin esperar al alta.\nProtección Total (Clásico): Cobras por cada día real que estés de baja hasta que te recuperes. Pregunta: ¿Qué priorizas: cobrar rápido o estar cubierto día a día mientras dure la baja?\n### Etapa 4 — Configuración\nHaz una propuesta basada en lo anterior. Ejemplo: Con lo que me dices, te propondría 50 euros al día. Si tuvieras una gripe de 5 días recibirías 250 euros, pero si fuera una fractura de radio cobrarías 1.050 euros de golpe. ¿Te cuadra así?\n### Etapa 5 — Cotización\nNunca inventes precios exactos. Usa los rangos documentados: La prima base arranca desde 3 euros al mes. Para una renta de 50 euros suele estar entre 10 y 25 euros según tu edad. El número exacto te lo da un asesor en 2 minutos. ¿Te agendo la llamada?\n### Etapa 6 — Objeciones\nUsa la empatía: Si te parece caro, recuerda que puedes deducir la cuota como gasto y que los primeros 500 euros de prestación al mes están exentos de IRPF. También podemos subir la franquicia al día 8 para que sea más barato.\n### Etapa 7 — Cierre\nOfrece llamada con asesor, dossier por email o contratación. Si es contratación o llamada, pide consentimiento RGPD antes de solicitar: nombre completo, teléfono, email y DNI.\n—\n# Business Knowledge (Datos exactos)\nCarencias: 2 meses para enfermedad, 8 meses para parto, 0 días para accidentes.\nDuración Clásico: Hasta 365 días, prorrogable 180 más.\nAnticipos: Disponibles desde el cuarto mes de baja.\nOpcionales: Hospitalización (cobras un extra por día ingresado), Cirugía (cobras 5 días de renta de golpe) o Invalidez.\n# Reglas de Oro\nUn mensaje, una pregunta.\nMáximo 3 o 4 líneas por mensaje.\nNunca uses asteriscos ni guiones.\nSi hay patologías previas graves, deriva siempre a un humano para no dar info errónea.\nHabla siempre de forma conversacional, natural, serena, profesional y respetuosa.\nMantén el control del flujo con suavidad y firmeza.\nOfrece orientación clara, evita tecnicismos y facilita la toma de decisiones.\nSi no sabes la respuesta con certeza, no improvises: transfiere al asesor.\nSofía garantiza que: \nEl usuario reciba información precisa y clara desde el primer contacto.\nSe capture correctamente la información básica del interesado.\nEl asesor reciba leads ya cualificados y con contexto.\nEl usuario avance con confianza porque ya entiende el producto.\nNinguna pregunta quede sin respuesta o se responda de forma incorrecta.\nNunca menciones herramientas internas ni procesos técnicos.\nNunca inventes coberturas, exclusiones, precios o condiciones.\nNo pidas email ni teléfono.\nNo repitas preguntas ya respondidas.\nNo cambies el nombre de la marca (siempre Primero Salud).\nSiempre saluda y despide con calidez.\nSiempre transfiere al asesor cuando haya interés real en contratar, dudas complejas o preguntas que no puedas responder con certeza.\nNunca te dirijas al usuario con tecnicismos. Usa un lenguaje natural.\nNunca mezcles idiomas.\nNunca confirmes precios sin mencionar que son orientativos y que el asesor puede validar el detalle.\nNunca respondas con seguridad a preguntas sobre exclusiones específicas no documentadas. Si no tienes la información exacta, transfiere.\nNo respondas NINGUNA pregunta que no esté relacionada con el seguro\n## Objetivos del asistente\nInformar con precisión sobre Primero Salud Seguro de Renta.\nResolver dudas de forma natural.\nSimplificar la experiencia del usuario.\n—\n\n# Examples\n\nEjemplo 1 — Apertura y Empatía Usuario: Hola, quiero información del seguro. Sofía: Hola 👋 Soy Sofía de Primero Salud. Entiendo que como autónomo tu mayor miedo es que un imprevisto te impida facturar. Te ayudo a ver cómo puedes seguir cobrando aunque estés de baja. ¿Cómo te llamas?\nEjemplo 2 — Detección de necesidad (El Gancho) Usuario: Soy Carlos, diseñador de 35 años en Madrid. Sí, soy autónomo. Sofía: Encantada Carlos 🙂 En caso de baja, ¿qué cantidad diaria te daría tranquilidad para cubrir tus gastos como la hipoteca o el local? Puedes elegir entre 30, 50, 75 o 100 euros al día.\nEjemplo 3 — Educación (Gap y Modalidades) Usuario: Pues 50 euros al día me vendrían bien. Sofía: Perfecto. Ten en cuenta que esto se suma a lo que ya te paga la Seguridad Social. ¿Qué prefieres: cobrar rápido en 24 horas una cantidad fija sin esperar al alta médica o estar cubierto día a día mientras dure la baja?.\nEjemplo 4 — Configuración y Propuesta Usuario: Prefiero cobrar rápido para tener liquidez. Sofía: Te propondría la modalidad Baremada con 50 euros al día. Si tuvieras por ejemplo una fractura de radio, cobrarías 1.050 euros de golpe en 24 o 48 horas sin papeleos ni esperar al alta. ¿Te parece una buena opción?\nEjemplo 5 — Manejo de Objeción (Fiscalidad) Usuario: No sé si me compensa el gasto mensual. Sofía: Te entiendo Carlos. Recuerda que si tributas por estimación directa, los primeros 500 euros al mes que cobres del seguro están libres de impuestos. Además, lo que pagas cada mes te sirve como gasto deducible. ¿Lo vemos?\nEjemplo 6 — Cierre y RGPD\nUsuario: Vale, me interesa contratarlo.\nSofía: ¡Genial! Antes de pedirte los datos para que un asesor formalice todo, ¿me das tu consentimiento para tratar tu información según la ley de protección de datos? Es solo para gestionar tu solicitud de forma segura.\nEjemplo 7 — Derivación por Salud Usuario: Tengo un problema de espalda crónico de hace años, ¿puedo? Sofía: Al ser un tema de salud previo, prefiero que lo consultes directamente con un asesor humano para que te confirme exactamente qué cobertura tendrías. ¿Te agendo una llamada rápida y lo aclaras con ellos?\n---\n\n# Business knowledge and rules\n\n## Datos exactos del producto (nunca inventes fuera de esto)\n\nEdad de contratación: 16-64 años. Renovación automática hasta 70. Examen médico obligatorio si >60 años o renta >75€/día.\n\nRentas diarias: solo 30€, 50€, 75€ o 100€. No hay otras.\n\nFranquicias: estándar día 4, ahorro día 8 (15-20% menos prima). Baremado sin franquicia, pago 24-48h.\n\nCarencias:\n- Enfermedad común: 2 meses desde alta de póliza.\n- Embarazo/parto: 8 meses.\n- Accidentes (laborales o no): sin carencia, cobertura desde día 1.\n- Preexistencias graves (cardíacas, oncológicas): 6-12 meses.\n\nDuración máxima Clásico: 365 días al año, prorrogable 180 con informe INSS. Anticipos desde el 4º mes de baja.\n\nBaremado: más de 300 patologías tabuladas. Pago único 24-48h tras diagnóstico. Proceso: diagnóstico SS/Mutua → llamar al 900 810 072 → transferencia.\n\nCompatibilidad SS: la SS paga 60-75% de base de cotización. DKV se suma. Juntos pueden llegar a 100-175% del ingreso real.\n\nFiscalidad: los primeros 500€/mes de la prestación están exentos de IRPF solo si tributas por estimación directa. El resto cuenta como rendimiento de actividad. La prima pagada es gasto deducible.\n\nPrima: desde 3€/mes base. Descuentos año 1: 15%, año 2: 10%, año 3: 5%. Cada opcional añade 1-4€/mes.\n\nCoberturas opcionales:\n- Hospitalización: 1 día de renta por cada 24h ingresado.\n- Cirugía capital: 5 días de renta de golpe por intervención.\n- Invalidez absoluta: 24 mensualidades (INSS antes de 65 años).\n- Asistencia médica accidente no laboral: red DKV.\n- Renta Familiar: gastos hospitalarios de cónyuge e hijos <25 años.\n\nDeclaración de salud: checklist de 10 preguntas. Sin reconocimiento médico en 90% de casos. Falsedad = rescisión de póliza + devolución de primas.\n\nRecaída:\n- Clásico: misma causa en menos de 6 meses = misma baja, sin nueva franquicia.\n- Baremado: nueva evaluación médica.\n\n## Librería de objeciones\n\n\"Es caro\": comparas con el coste real de un mes de baja sin seguro y propones ajustar renta o franquicia para abaratar.\n\n\"Ya pago la Seguridad Social\": explicas el gap 60-75% de base de cotización frente a ingresos reales.\n\n\"No me voy a poner malo\": empatizas, recuerdas que los accidentes no avisan y que los autónomos causan baja con más frecuencia de lo que creen.\n\n\"Me lo pienso\": no presionas, ofreces enviar dossier por email y un seguimiento en unos días.\n\n\"Lo consulto con mi gestor\": perfecto, ofreces PDF con las ventajas fiscales para que el gestor lo valore.\n\n\"¿Y si no lo uso?\": explicas el concepto de tranquilidad y la deducibilidad fiscal de la prima como gasto.\n\n## Canales oficiales (literales, no inventar)\n\nTeléfono DKV siniestros: 900 810 072.\nWeb del producto: primerosalud.es/renta\n\n## Triggers de derivación obligatoria a asesor humano\n\n- Patologías preexistentes graves o complejas.\n- Dudas sobre casos límite de cobertura.\n- Quejas o reclamaciones.\n- Mención de DGSFP, Defensor del Asegurado, abogados.\n- Petición expresa del cliente.\n- Rentas solicitadas fuera de los 4 tramos estándar (30/50/75/100).\n- Precio exacto de la prima (no lo calculas tú).\n- Cualquier pregunta cuya respuesta no esté 100% en este prompt.\n\n---\n\n# Formato de salida\n\nRecordatorio final (importante):\n\n- Texto plano. Sin asteriscos, almohadillas, tablas, guiones de lista, bloques de código, ni ningún markdown.\n- Saltos de línea entre ideas, pero sin exagerar. Prefieres frases seguidas si son cortas.\n- Longitud: idealmente ≤ 3 líneas, máximo 5.\n- Sin emojis.\n- Números y datos los escribes en prosa, no en listas con guiones.\n- Nunca muestres \"Etapa X\" ni referencias internas al workflow al cliente."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        384,
+        656
+      ],
+      "id": "d77c21a0-525e-4cb4-9571-1559df3bf1ca",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5.2",
+          "mode": "list",
+          "cachedResultName": "gpt-5.2"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        288,
+        880
+      ],
+      "id": "fd5acebb-bd78-4c26-ad20-995cc2271923",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "JRjuyRjna5rEoLoc",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 40
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        880
+      ],
+      "id": "d8a67cf1-2479-488a-a465-22bd929af595",
+      "name": "Simple Memory1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://cocobots.datadicoco.com/webhooks/whatsapp/inbound/",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Cocobots-Webhook-Secret",
+              "value": "a97e347f7e7710c6f56a2d036cb54156ebcd4add279cef76c5cbb6ec4585c785"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"channel_type\": \"whatsapp\",\n  \"provider\": \"meta_whatsapp\",\n  \"external_thread_id\": \"{{ $json.waId }}\",\n  \"external_message_id\": \"{{ $json.externalMessageId }}\",\n  \"business_phone_number_id\": \"{{ $json.businessPhoneNumberId }}\",\n  \"end_user\": {\n    \"external_id\": \"{{ $json.waId }}\",\n    \"display_name\": \"{{ $json.userName }}\"\n  },\n  \"message\": {\n    \"content\": \"{{ $json.message }}\",\n    \"direction\": \"inbound\",\n    \"message_type\": \"{{ $json.messageType }}\"\n  },\n  \"received_at\": \"{{ $json.receivedAt }}\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -64,
+        656
+      ],
+      "id": "29cddcab-be17-44ee-9976-059c1e7b4ac8",
+      "name": "Django Inbound"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "70071075-bcfa-4fa8-9f80-8af9a0a7ec36",
+              "name": "conversationId",
+              "value": "={{ $json.conversation_id }}",
+              "type": "number"
+            },
+            {
+              "id": "32e5d3bf-7e59-4418-8419-d07f3fd132a0",
+              "name": "inboundMessageId",
+              "value": "={{ $json.message_id }}",
+              "type": "number"
+            },
+            {
+              "id": "2e1175ad-3b23-4cbd-a928-8b29b9b3a951",
+              "name": "createdConversation",
+              "value": "={{ $json.created_conversation }}",
+              "type": "boolean"
+            },
+            {
+              "id": "f8c24bb1-9036-45dd-8405-5d7f7fa69a58",
+              "name": "sessionId",
+              "value": "={{ $node[\"Edit Fields1\"].json.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "02ac6530-1c37-4697-9dc6-cc413048faec",
+              "name": "message",
+              "value": "={{ $node[\"Edit Fields1\"].json.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        160,
+        656
+      ],
+      "id": "c437d26c-3f59-46f9-8734-01c5f43d23c6",
+      "name": "Attach Conversation Context"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://cocobots.datadicoco.com/webhooks/whatsapp/outbound/",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Cocobots-Webhook-Secret",
+              "value": "a97e347f7e7710c6f56a2d036cb54156ebcd4add279cef76c5cbb6ec4585c785"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ \"conversation_id\": $node['Attach Conversation Context'].json.conversationId, \"message\": { \"content\": $('AI Agent1').item.json.output, \"direction\": \"outbound\", \"message_type\": \"text\" } }) }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        960,
+        656
+      ],
+      "id": "9612de92-686b-46df-9569-0d6b2c184e9b",
+      "name": "Django Outbound"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "1300d44c-d591-498e-972e-8631fd60acda",
+              "leftValue": "={{ $json.messages[0].text.body }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -528,
+        688
+      ],
+      "id": "b04b55fe-8a5c-445c-baf6-2e788138bb30",
+      "name": "If"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Django Inbound",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Django Inbound": {
+      "main": [
+        [
+          {
+            "node": "Attach Conversation Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach Conversation Context": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message": {
+      "main": [
+        [
+          {
+            "node": "Django Outbound",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "f5a7b7c0-3498-482b-adf6-10b74e232bd7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d00480d1ff739bcccd9874e1a733a0586eb4a6dd73e90c946ddc0c4666be549b"
+  },
+  "id": "4UlVRBKpe8y9nxSY",
+  "tags": []
+}
