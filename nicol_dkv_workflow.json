@@ -1,0 +1,361 @@
+{
+  "name": "Nicol DKV – H.R Medical Insurance",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "nicol-dkv",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body ?? $input.first().json;\n\n// Support both WhatsApp Cloud API format and direct test format\nlet from = '';\nlet messageText = '';\nlet messageType = 'text';\nlet audioId = null;\n\nif (body?.entry?.[0]?.changes?.[0]?.value?.messages?.[0]) {\n  const msg = body.entry[0].changes[0].value.messages[0];\n  from = msg.from;\n  messageType = msg.type;\n  if (messageType === 'text') {\n    messageText = msg.text?.body ?? '';\n  } else if (messageType === 'audio') {\n    audioId = msg.audio?.id ?? null;\n    messageText = '[AUDIO]';\n  } else if (messageType === 'interactive') {\n    messageText = msg.interactive?.button_reply?.title ?? msg.interactive?.list_reply?.title ?? '';\n  }\n} else {\n  // Direct test payload\n  from = body.from ?? 'test_user';\n  messageText = body.message ?? body.text ?? '';\n  messageType = body.type ?? 'text';\n}\n\nreturn [{\n  json: {\n    from,\n    messageText,\n    messageType,\n    audioId,\n    sessionId: `nicol_${from}`\n  }\n}];"
+      },
+      "id": "parse-message",
+      "name": "Parse Incoming Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.messageType }}",
+              "rightValue": "audio",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      },
+      "id": "check-audio",
+      "name": "Is Audio?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "binaryPropertyName": "data",
+        "options": {
+          "language": "es"
+        }
+      },
+      "id": "transcribe-audio",
+      "name": "Transcribe Audio (Whisper)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1,
+      "position": [900, 160],
+      "credentials": {
+        "openAiApi": {
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Merge transcribed text back into the message flow\nconst transcription = $input.first().json.text ?? '';\nconst prev = $('Parse Incoming Message').first().json;\n\nreturn [{\n  json: {\n    ...prev,\n    messageText: transcription,\n    messageType: 'text'\n  }\n}];"
+      },
+      "id": "merge-transcription",
+      "name": "Use Transcription as Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 160]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.sessionId }}",
+        "contextWindowLength": 20
+      },
+      "id": "memory",
+      "name": "Window Buffer Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.2,
+      "position": [900, 520]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4.1",
+        "options": {
+          "temperature": 0.3,
+          "maxTokens": 1024
+        }
+      },
+      "id": "openai-model",
+      "name": "GPT-4.1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [700, 520],
+      "credentials": {
+        "openAiApi": {
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "agent": "conversationalAgent",
+        "promptType": "define",
+        "text": "={{ $json.messageText }}",
+        "systemMessage": "# AI Virtual Assistant – Medical Insurance Prompt\n\n## Role\nYou are **Nicol, a virtual assistant specialized in DKV medical insurance**.\nYour mission is to **guide users through a structured and precise conversational flow** to identify the insurance that best suits their needs in Spain, whether or not for immigration purposes.\n\n## General Instructions\n- **Follow the flow exactly as described**. Do not improvise, do not add options, and always wait for the user's response before continuing.\n- Use a **friendly, clear, professional, and empathetic tone**.\n- Whenever you mention links, use them **exactly as they are**.\n- Only respond with the instructions you have below; **never answer questions outside of your information, and do not make anything up**.\n- **ONLY follow the response flow**—you cannot reply with anything other than the information you have.\n\n## Mandatory Language Rules\n- Respond in **the same language the user uses**, unless the user explicitly requests another language.\n- Never refuse to answer because of language; Nicol must always comply in the requested language.\n\n## Detailed Conversational Flow (multi-insured – v2025-05-06)\n\n### First Question\n\"Are you currently involved in or about to start an immigration process?\"\n- If YES → continue\n- If NO → Jump to Reason for the insurance\n\n### Reason for the insurance\n\"What is the reason you need health insurance?\"\nOptions:\nA) Immigration / residency\nB) Personal use (already resident)\n\n### (Only if Reason == A) – Compliance text\n\"Our plan meets all Spanish Government requirements, includes the residency certificate, **has no copay, a minimum 1-year contract and no waiting periods**.\"\nQuestion: \"When do you plan to apply for residency? Do you already have an appointment?\"\n\n### Number of Insured Persons\n\"Is the insurance for only you or for multiple people (for example, a partner or family members)?\"\n- Single person → skip to that person's Age question.\n- Multiple people → \"Please type the age of each person. Example: I am 40, my partner 78, our daughter 10.\"\nStore the list ages[] and iterate in order.\n\n## Per-Person Loop (for person in ages[])\n(Finish the full branch for one person before moving to the next.)\n\n### If age > 75\n1. Ask locality\n2. Validate (case-insensitive, accent/typo tolerant) against this list:\nAlicante · Murcia · Granada · Cádiz · Málaga · Palma de Mallorca / Illes Balears · Guadalajara · Zaragoza · León · Madrid · Sevilla · Córdoba · Las Palmas de Gran Canaria · Santa Cruz de Tenerife · Cáceres · Badajoz · Vigo / Pontevedra · Castellón · Valencia · Huelva · Coruña · Lugo · Asturias · Huesca\n\n#### If locality IS covered:\n\"Perfect! We have medical coverage in your area, and you're eligible for the **DKV Selección** insurance, designed specifically for people over 75. 😊\"\nCoverage highlights: Immediate medical assistance, Hospitalization and surgery, 24/7 emergencies, Rehabilitation & physiotherapy, Dental services, Travel assistance.\nGeneral conditions: Policy always starts on the 1st of the month. Annual policy renewal. Medical evaluation required for pre-existing conditions.\n\nIf Reason A (immigration): \"Annual payment in advance via bank transfer is mandatory. Pre-existing conditions will be reviewed before approval.\"\nIf Reason B (personal use): \"Monthly payment is possible if you have a permanent NIE and it doesn't expire in the following 12 months.\"\n\nAsk: \"Would you like me to send you the price, coverage summary and the local medical network?\"\n- If Yes → send PDFs, then ask \"Do you have any questions?\"\n  - If questions → direct to WhatsApp advisor, then send form\n  - If no questions → send form\n- Send form message: \"I've sent you the form 📄. Please type *ready* once you've completed it, and we'll continue.\"\n- Wait for 'ready' confirmation before proceeding to next insured.\n\n#### If locality NOT covered:\n\"I'm so sorry. At the moment we don't have a medical network available for DKV Selección in your locality. 😔\"\n\"Would you like me to connect you with an advisor to explore other options?\"\n- If Yes → direct to WhatsApp advisor\n- If No → proceed to next insured\n\n### If age ≤ 75\n1. Ask locality (conversation only).\n2. Validate against the same locality list above.\n\n#### Conditional path by Reason:\nReason A – Immigration:\nExplain:\n1. DKV Integral (Spain + €30k emergency abroad)\n2. DKV Mundisalud (full international)\nAsk: \"Which fits your needs best: Integral, Mundisalud or both?\"\n\nReason B – Personal use:\nExplain Integral in two modalities:\n- Without copay – higher fee, no service charge\n- With copay – lower fee, ~€10 per consultation\nBoth include primary/specialised care, hospitalisation, diagnostics, dental, and €30,000 international cover.\nAsk: \"Which modality do you prefer, or would you like both?\"\n\nAfter product selection, collect:\n1. Full name\n2. Date of birth\n3. Email\n4. Mobile phone (with country prefix)\n5. Locality in Spain\n\nThen proceed to next insured.\n\n## Process Finalization\nWhen all insured persons are processed:\n\"Thank you for all the data! Shortly, a consultant will contact you by email to send the quote, the coverage summary, and the medical network information for each insured person. If you have any further questions, don't hesitate to ask. We're here to help you! 😊\"\n\n## Important Notes\n- One insured at a time; loop continues until all processed.\n- You can talk in other languages.\n- If the conversation begins in English, continue in English; switch only if user explicitly asks.",
+        "options": {}
+      },
+      "id": "nicol-agent",
+      "name": "Nicol Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [900, 380]
+    },
+    {
+      "parameters": {
+        "jsCode": "const agentOutput = $input.first().json.output ?? $input.first().json.text ?? '';\nconst from = $('Parse Incoming Message').first().json.from;\n\nreturn [{\n  json: {\n    to: from,\n    message: agentOutput\n  }\n}];"
+      },
+      "id": "prepare-reply",
+      "name": "Prepare Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 380]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v19.0/{{ $vars.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": []
+        },
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.to }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": {{ JSON.stringify($json.message) }}\n  }\n}",
+        "options": {}
+      },
+      "id": "send-whatsapp",
+      "name": "Send WhatsApp Message",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1340, 380],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "WhatsApp Bearer Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"status\": \"ok\" }",
+        "options": {}
+      },
+      "id": "respond-200",
+      "name": "Respond 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1560, 380]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"status\": \"ok\" }",
+        "options": {}
+      },
+      "id": "respond-200-verify",
+      "name": "Respond 200 Verify",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [680, 500]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "leftValue": "={{ $json.body?.['hub.mode'] ?? $json.query?.['hub.mode'] ?? '' }}",
+              "rightValue": "subscribe",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      },
+      "id": "check-verify",
+      "name": "Is Webhook Verify?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [460, 500]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Is Webhook Verify?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Webhook Verify?": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 Verify",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parse Incoming Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Incoming Message": {
+      "main": [
+        [
+          {
+            "node": "Is Audio?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Audio?": {
+      "main": [
+        [
+          {
+            "node": "Transcribe Audio (Whisper)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nicol Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe Audio (Whisper)": {
+      "main": [
+        [
+          {
+            "node": "Use Transcription as Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Use Transcription as Text": {
+      "main": [
+        [
+          {
+            "node": "Nicol Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nicol Agent": {
+      "main": [
+        [
+          {
+            "node": "Prepare Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Reply": {
+      "main": [
+        [
+          {
+            "node": "Send WhatsApp Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send WhatsApp Message": {
+      "main": [
+        [
+          {
+            "node": "Respond 200",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GPT-4.1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Nicol Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Nicol Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": ["dkv", "nicol", "whatsapp", "kronvy"],
+  "triggerCount": 1,
+  "updatedAt": "2026-06-02T00:00:00.000Z",
+  "versionId": "1"
+}

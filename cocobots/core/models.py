@@ -211,6 +211,49 @@ class MessageLog(models.Model):
     created_at = models.DateTimeField()
 
 
+class BotUserAccess(models.Model):
+    """
+    Permissão granular: liga um usuário CLIENT a um Bot específico.
+    Um CLIENT só vê os bots para os quais tem um registro ativo aqui.
+    ADMIN e DEV ignoram essa tabela e veem tudo.
+    """
+    id = models.AutoField(primary_key=True)
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="bot_accesses",
+        db_column="user_id",
+    )
+
+    bot = models.ForeignKey(
+        Bot,
+        on_delete=models.CASCADE,
+        related_name="user_accesses",
+        db_column="bot_id",
+    )
+
+    granted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="bot_accesses_granted",
+        db_column="granted_by_user_id",
+    )
+
+    granted_at = models.DateTimeField(auto_now_add=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        unique_together = ("user", "bot")
+        verbose_name = "Bot User Access"
+        verbose_name_plural = "Bot User Accesses"
+
+    def __str__(self):
+        return f"{self.user.email} → {self.bot.name}"
+
+
 class AuditLog(models.Model):
     id = models.AutoField(primary_key=True)
 

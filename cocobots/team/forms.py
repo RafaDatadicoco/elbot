@@ -47,6 +47,13 @@ class UserManagementForm(forms.Form):
         initial=True,
         widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
     )
+    bots = forms.ModelMultipleChoiceField(
+        label="Bots visibles (solo para CLIENT)",
+        queryset=Bot.objects.all().order_by("name"),
+        required=False,
+        widget=forms.CheckboxSelectMultiple(),
+        help_text="Selecciona los bots que este usuario CLIENT podrá ver. Ignorado para ADMIN/DEV.",
+    )
 
     def clean_nombre(self):
         nombre = self.cleaned_data["nombre"].strip()

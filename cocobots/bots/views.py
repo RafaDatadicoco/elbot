@@ -12,6 +12,7 @@ from django.views.decorators.http import require_POST
 from core.models import (
     Bot,
     BotAssignment,
+    BotUserAccess,
     ClientAccount,
     ClientUserMembership,
     Conversation,
@@ -36,14 +37,10 @@ def _accessible_bots(user):
     if user.role in {"ADMIN", "DEV"}:
         return Bot.objects.all()
 
-    membership = _user_membership(user)
-    if not membership:
-        return Bot.objects.none()
-
+    # CLIENT: filtra pelos bots explicitamente atribuídos ao usuário via BotUserAccess
     return Bot.objects.filter(
-        botassignment__client_account=membership.client_account,
-        botassignment__is_active=True,
-        botassignment__revoked_at__isnull=True,
+        user_accesses__user=user,
+        user_accesses__is_active=True,
     ).distinct()
 
 
@@ -55,27 +52,42 @@ def _accessible_conversation_queryset(user):
     )
 
 
-def _build_dashboard_context(user):
+def _build_dashboard_context(user, selected_bot_id=None):
     bots = _accessible_bots(user).order_by("-created_at")
-    conversations = (
-        _accessible_conversation_queryset(user)
-        .order_by("-last_activity_at", "-started_at")[:5]
-    )
 
     membership = _user_membership(user)
     client_account = membership.client_account if membership else None
     accessible_conversations = _accessible_conversation_queryset(user)
 
+    # Auto-seleciona o bot se há apenas um visível
+    selected_bot = None
+    if selected_bot_id:
+        selected_bot = bots.filter(id=selected_bot_id).first()
+    elif bots.count() == 1:
+        selected_bot = bots.first()
+
+    filtered_conversations = (
+        accessible_conversations.filter(bot=selected_bot)
+        if selected_bot
+        else accessible_conversations
+    )
+
+    recent_conversations = (
+        filtered_conversations
+        .order_by("-last_activity_at", "-started_at")[:5]
+    )
+
     return {
         "bots": bots,
-        "recent_conversations": conversations,
+        "selected_bot": selected_bot,
+        "recent_conversations": recent_conversations,
         "role": user.role,
         "client_account": client_account,
         "stats": {
             "bots": bots.count(),
-            "conversations": accessible_conversations.count(),
+            "conversations": filtered_conversations.count(),
             "clients": ClientAccount.objects.count() if user.role in {"ADMIN", "DEV"} else 1,
-            "messages": Message.objects.filter(conversation__in=accessible_conversations).count(),
+            "messages": Message.objects.filter(conversation__in=filtered_conversations).count(),
         },
         "can_manage_users": user.role == "DEV",
         "can_manage_clients": user.role in {"ADMIN", "DEV"},
@@ -165,7 +177,12 @@ def _find_or_create_end_user(payload):
 
 @login_required
 def dashboard(request):
-    return render(request, "bots/dashboard.html", _build_dashboard_context(request.user))
+    selected_bot_id = request.GET.get("bot_id")
+    try:
+        selected_bot_id = int(selected_bot_id) if selected_bot_id else None
+    except (ValueError, TypeError):
+        selected_bot_id = None
+    return render(request, "bots/dashboard.html", _build_dashboard_context(request.user, selected_bot_id))
 
 
 @login_required

@@ -41,6 +41,33 @@
   </div>
 <!-- End Welcome  -->
 
+<!-- Bot Filter -->
+{% if bots %}
+  <div class="glass p-3 mb-4">
+    <form method="get" action="" class="d-flex align-items-center gap-3 flex-wrap">
+      <label class="fw-semibold text-nowrap mb-0" for="bot-filter">Bot:</label>
+      <select id="bot-filter" name="bot_id" class="form-select form-select-sm w-auto"
+              onchange="this.form.submit()">
+        {% if bots|length > 1 %}
+          <option value="">Todos los bots</option>
+        {% endif %}
+        {% for bot in bots %}
+          <option value="{{ bot.id }}"
+            {% if selected_bot and selected_bot.id == bot.id %}selected
+            {% elif not selected_bot and bots|length == 1 %}selected
+            {% endif %}>
+            {{ bot.name }}
+          </option>
+        {% endfor %}
+      </select>
+      {% if selected_bot and bots|length > 1 %}
+        <a href="{% url 'bots:dashboard' %}" class="btn btn-glass btn-sm">✕ Todos</a>
+      {% endif %}
+    </form>
+  </div>
+{% endif %}
+<!-- End Bot Filter -->
+
 <!-- Cards -->
   <div class="row g-3 mb-4">
 
@@ -141,7 +168,10 @@
 
       <div class="d-flex justify-content-between align-items-center">
         <h2 class="h5 fw-semibold">Conversaciones recientes</h2>
-        <span class="text-secondary small">Últimas 5</span>
+        <span class="text-secondary small">
+          {% if selected_bot %}{{ selected_bot.name }}{% else %}Todos los bots{% endif %}
+          · Últimas 5
+        </span>
       </div>
 
         {% if recent_conversations %}
